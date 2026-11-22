@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { saveInquiry } from '../services/storage';
 
 export default function BookingModal({ event, onClose }) {
   const [submitted, setSubmitted] = useState(false);
@@ -8,6 +9,11 @@ export default function BookingModal({ event, onClose }) {
 
   function submit(e) {
     e.preventDefault();
+    saveInquiry({
+      ...form,
+      location: event?.place || 'Khormaksar · Aden',
+      notes: `${form.notes ? form.notes + ' · ' : ''}Showcase: ${event.title}`
+    });
     setSubmitted(true);
   }
 

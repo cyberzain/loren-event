@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X, LayoutDashboard } from 'lucide-react';
 
 function InstagramIcon({ size = 16, ...props }) {
   return (
@@ -18,12 +18,12 @@ const links = [
   ['Contact', '#contact']
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenAdmin }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
       <a className="brand" href="#home" onClick={() => setOpen(false)}>
-        <span className="brand-mark">🦋</span>
+        <img src="/logo.png" alt="Loren Event Logo" className="brand-logo-img" />
         <div className="brand-meta">
           <span className="brand-title">loren<span className="brand-light">event.</span></span>
           <span className="brand-subtitle">FOR EVENT DESIGN</span>
@@ -39,6 +39,12 @@ export default function Navbar() {
         <a className="nav-insta" href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
           <InstagramIcon size={14}/> <span>@loren_event</span>
         </a>
+        {onOpenAdmin && (
+          <button className="nav-admin-btn" onClick={() => { setOpen(false); onOpenAdmin(); }} title="Open Admin Dashboard">
+            <LayoutDashboard size={14} />
+            <span>Dashboard</span>
+          </button>
+        )}
         <a className="nav-cta" href="#contact" onClick={() => setOpen(false)}>Book consultation <ArrowUpRight size={16}/></a>
       </nav>
     </header>

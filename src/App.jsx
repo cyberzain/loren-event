@@ -1,5 +1,19 @@
-import { useState } from 'react';
-import { ArrowDown, ArrowUpRight, Sparkles, Mail } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ArrowDown, ArrowUpRight, Sparkles, Mail, Shield, RefreshCw } from 'lucide-react';
+import Navbar from './components/Navbar';
+import EventCard from './components/EventCard';
+import BookingModal from './components/BookingModal';
+import AdminLayout from './components/admin/AdminLayout';
+import AdminOverview from './components/admin/AdminOverview';
+import InquiriesManager from './components/admin/InquiriesManager';
+import PortfolioManager from './components/admin/PortfolioManager';
+import BackendHub from './components/admin/BackendHub';
+import {
+  getInquiries,
+  getShowcaseEvents,
+  getBackendConfig,
+  exportDatabaseJson
+} from './services/storage';
 
 function Instagram({ size = 17, ...props }) {
   return (
@@ -20,20 +34,125 @@ function Linkedin({ size = 17, ...props }) {
     </svg>
   );
 }
-import Navbar from './components/Navbar';
-import EventCard from './components/EventCard';
-import BookingModal from './components/BookingModal';
-import { events } from './data/events';
 
 function App() {
+  const [view, setView] = useState('storefront'); // 'storefront' | 'admin'
+  const [adminTab, setAdminTab] = useState('overview'); // 'overview' | 'inquiries' | 'portfolio' | 'backend' | 'settings'
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [filter, setFilter] = useState('ALL');
-  const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CONTRACTS', 'CELEBRATIONS'];
-  const visibleEvents = filter === 'ALL' ? events : events.filter(event => event.category === filter);
+  const [inquiries, setInquiries] = useState([]);
+  const [showcases, setShowcases] = useState([]);
+  const [backendConfig, setBackendConfig] = useState(getBackendConfig());
 
+  function refreshData() {
+    setInquiries(getInquiries());
+    setShowcases(getShowcaseEvents());
+    setBackendConfig(getBackendConfig());
+  }
+
+  useEffect(() => {
+    refreshData();
+  }, []);
+
+  const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CONTRACTS', 'CELEBRATIONS'];
+  const visibleEvents = filter === 'ALL'
+    ? showcases
+    : showcases.filter(event => event.category === filter);
+
+  if (view === 'admin') {
+    return (
+      <AdminLayout
+        activeTab={adminTab}
+        onTabChange={setAdminTab}
+        onExitAdmin={() => setView('storefront')}
+      >
+        {adminTab === 'overview' && (
+          <AdminOverview
+            inquiries={inquiries}
+            showcases={showcases}
+            backendConfig={backendConfig}
+            onNavigate={setAdminTab}
+          />
+        )}
+        {adminTab === 'inquiries' && (
+          <InquiriesManager
+            inquiries={inquiries}
+            onRefresh={refreshData}
+          />
+        )}
+        {adminTab === 'portfolio' && (
+          <PortfolioManager
+            showcases={showcases}
+            onRefresh={refreshData}
+          />
+        )}
+        {adminTab === 'backend' && (
+          <BackendHub onRefresh={refreshData} />
+        )}
+        {adminTab === 'settings' && (
+          <div className="admin-panel settings-panel">
+            <div className="panel-header">
+              <div>
+                <h3>Studio & Branding Profile</h3>
+                <p>Public metadata for Loren Event on web and social media</p>
+              </div>
+            </div>
+
+            <div className="settings-grid-form">
+              <div className="settings-field">
+                <label>Brand Name</label>
+                <input readOnly value="Loren Event (Loren _event ✨🦋)" />
+              </div>
+              <div className="settings-field">
+                <label>Official Tagline</label>
+                <input readOnly value="FOR EVENT DESIGN" />
+              </div>
+              <div className="settings-field">
+                <label>Founder & Lead Designer</label>
+                <input readOnly value="Sarah (@sar.h_kh)" />
+              </div>
+              <div className="settings-field">
+                <label>Studio Location</label>
+                <input readOnly value="Yemen - Khormaksar, Aden" />
+              </div>
+              <div className="settings-field">
+                <label>Instagram Profile</label>
+                <input readOnly value="https://www.instagram.com/loren_event/" />
+              </div>
+              <div className="settings-field">
+                <label>Services Offered</label>
+                <input readOnly value="زفاف · خطوبة · عقد قران · حفلات خاصة" />
+              </div>
+            </div>
+
+            <div className="settings-danger-box">
+              <div>
+                <strong>Database Reset & Seed</strong>
+                <p>Restore default sample inquiries and showcases from Khormaksar gallery</p>
+              </div>
+              <button
+                className="button button-secondary"
+                onClick={() => {
+                  if (window.confirm('Reset database to default seed data?')) {
+                    localStorage.clear();
+                    refreshData();
+                  }
+                }}
+              >
+                <RefreshCw size={15}/>
+                <span>Reset Local Data</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </AdminLayout>
+    );
+  }
+
+  // --- Public Storefront View ---
   return (
     <>
-      <Navbar />
+      <Navbar onOpenAdmin={() => setView('admin')} />
       <main>
         <section className="hero section-shell" id="home">
           <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
@@ -56,7 +175,9 @@ function App() {
               <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
             <div className="floating-tag"><Sparkles size={16}/><span>🦋 LOREN EVENT<br/>KHORMAKSAR · ADEN</span></div>
-            <div className="hero-stamp">LOREN<br/><span>DESIGN</span><b>🦋</b></div>
+            <div className="hero-stamp" onClick={() => setView('admin')} title="Loren Event · Open Admin Portal">
+              <img src="/logo.png" alt="Loren Event Logo" className="hero-stamp-logo" />
+            </div>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>
         </section>
@@ -157,7 +278,7 @@ function App() {
               <a className="button button-light" href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer">
                 DM on Instagram @loren_event <ArrowUpRight size={17}/>
               </a>
-              <button className="button button-primary" onClick={() => setSelectedEvent(events[0])}>
+              <button className="button button-primary" onClick={() => setSelectedEvent(showcases[0] || null)}>
                 Send inquiry form <ArrowUpRight size={17}/>
               </button>
             </div>
@@ -168,13 +289,19 @@ function App() {
 
       <footer className="footer section-shell">
         <a className="brand footer-brand" href="#home">
-          <span className="brand-mark">🦋</span>
+          <img src="/logo.png" alt="Loren Event Logo" className="brand-logo-img" />
           <div className="brand-meta">
             <span className="brand-title">loren<span className="brand-light">event.</span></span>
             <span className="brand-subtitle">FOR EVENT DESIGN</span>
           </div>
         </a>
-        <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+        <div className="footer-center">
+          <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+          <button className="footer-admin-btn" onClick={() => setView('admin')}>
+            <Shield size={12}/>
+            <span>Admin Portal</span>
+          </button>
+        </div>
         <div className="social-links">
           <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Instagram">
             <Instagram size={18}/>
@@ -187,7 +314,13 @@ function App() {
           </a>
         </div>
       </footer>
-      <BookingModal event={selectedEvent} onClose={() => setSelectedEvent(null)}/>
+      <BookingModal
+        event={selectedEvent}
+        onClose={() => {
+          setSelectedEvent(null);
+          refreshData();
+        }}
+      />
     </>
   );
 }
