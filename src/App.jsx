@@ -28,7 +28,7 @@ import { events } from './data/events';
 function App() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [filter, setFilter] = useState('ALL');
-  const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CELEBRATIONS'];
+  const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CONTRACTS', 'CELEBRATIONS'];
   const visibleEvents = filter === 'ALL' ? events : events.filter(event => event.category === filter);
 
   return (
@@ -38,83 +38,154 @@ function App() {
         <section className="hero section-shell" id="home">
           <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot"/> THE ART OF CELEBRATION</div>
-            <h1>Moments<br/>that <span className="gradient-text">move</span><br/><em>you.</em></h1>
-            <p className="hero-description">Bespoke styling and coordination for weddings, engagements, and signature celebrations. Beautifully imagined, thoughtfully made.</p>
+            <div className="eyebrow"><span className="eyebrow-dot"/> 📍 YEMEN · KHORMAKSAR · @SAR.H_KH</div>
+            <h1>Moments<br/>that <span className="gradient-text">inspire</span><br/><em>forever.</em></h1>
+            <p className="hero-description">Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden. Lovingly imagined and crafted by Sarah.</p>
             <div className="hero-actions">
-              <a href="#events" className="button button-primary">Explore showcases <ArrowUpRight size={17}/></a>
-              <a href="#about" className="text-link">Discover Loren <span>↗</span></a>
+              <a href="#events" className="button button-primary">View showcases <ArrowUpRight size={17}/></a>
+              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="text-link">
+                Instagram @loren_event <span>↗</span>
+              </a>
             </div>
-            <div className="hero-note"><span className="note-line"/> WEDDINGS · ENGAGEMENTS · PRIVATE CELEBRATIONS</div>
+            <div className="hero-note"><span className="note-line"/> زفاف · خطوبة · عقد قران · حفلات خاصة</div>
           </div>
           <div className="hero-visual">
             <div className="hero-image-main">
-              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90" alt="Romantic luxury wedding ceremony with floral design and fairy lights"/>
+              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90" alt="Twilight outdoor wedding canopy by Loren Event"/>
               <div className="image-shade"/>
-              <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the magic.</strong></div>
+              <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
-            <div className="floating-tag"><Sparkles size={16}/><span>BESPOKE<br/>EVENT DESIGN</span></div>
-            <div className="hero-stamp">LOREN<br/><span>DESIGN</span><b>✨</b></div>
+            <div className="floating-tag"><Sparkles size={16}/><span>🦋 LOREN EVENT<br/>KHORMAKSAR · ADEN</span></div>
+            <div className="hero-stamp">LOREN<br/><span>DESIGN</span><b>🦋</b></div>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>
         </section>
 
-        <section className="ticker" aria-label="Loren Event values">
-          <div className="ticker-track">{Array.from({length: 4}).map((_, i) => <span key={i}>WEDDINGS <b>✳</b> ENGAGEMENTS <b>✳</b> PRIVATE CELEBRATIONS <b>✳</b> BESPOKE STYLING <b>✳</b></span>)}</div>
+        <section className="ticker" aria-label="Loren Event services">
+          <div className="ticker-track">
+            {Array.from({length: 4}).map((_, i) => (
+              <span key={i}>
+                زفاف · WEDDINGS <b>✳</b> خطوبة · ENGAGEMENTS <b>✳</b> عقد قران · CONTRACTS <b>✳</b> حفلات · CELEBRATIONS <b>✳</b> @LOREN_EVENT <b>✳</b>
+              </span>
+            ))}
+          </div>
         </section>
 
         <section className="events-section section-shell" id="events">
           <div className="section-heading">
-            <div><p className="eyebrow">WHAT'S HAPPENING</p><h2>Find your <em>next</em><br/>great moment.</h2></div>
-            <p className="section-intro">From intimate creative meetups to unforgettable live experiences, there's a place for you here.</p>
+            <div>
+              <p className="eyebrow">PORTFOLIO · تنسيقات لجميع المناسبات</p>
+              <h2>Bespoke styling for your <em>special</em> day.</h2>
+            </div>
+            <p className="section-intro">From romantic engagement tables and jewelry displays to fairy-lit bridal canopies and banquet setups in Khormaksar, Aden.</p>
           </div>
           <div className="filter-row">
-            <div className="filter-tabs">{categories.map(category => <button key={category} className={filter === category ? 'filter-tab active' : 'filter-tab'} onClick={() => setFilter(category)}>{category}</button>)}</div>
-            <span className="event-count">0{visibleEvents.length} EXPERIENCES</span>
+            <div className="filter-tabs">
+              {categories.map(category => (
+                <button
+                  key={category}
+                  className={filter === category ? 'filter-tab active' : 'filter-tab'}
+                  onClick={() => setFilter(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+            <span className="event-count">0{visibleEvents.length} SHOWCASES</span>
           </div>
           <div className="events-grid">
-            {visibleEvents.map(event => <EventCard key={event.id} event={event} onBook={setSelectedEvent}/>)}
+            {visibleEvents.map(event => (
+              <EventCard key={event.id} event={event} onBook={setSelectedEvent}/>
+            ))}
           </div>
         </section>
 
         <section className="manifesto" id="about">
-          <div className="manifesto-image"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85" alt="Beautifully arranged event dinner"/></div>
+          <div className="manifesto-image">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85" alt="Beautifully styled celebration dinner"/>
+          </div>
           <div className="manifesto-content">
-            <p className="eyebrow">A LITTLE ABOUT US</p>
-            <h2>Not just events.<br/><em>Experiences</em><br/>worth remembering.</h2>
-            <p>At Loren Event, we believe the best things happen when people come together. We're here to make every detail feel intentional, every atmosphere feel alive and every moment feel like yours.</p>
-            <a href="#contact" className="text-link">Let's create something <span>↗</span></a>
-            <div className="manifesto-number">01 <span>— THE LOREN POINT OF VIEW</span></div>
+            <p className="eyebrow">ABOUT LOREN EVENT · @SAR.H_KH</p>
+            <h2>Crafted with heart.<br/><em>Styled</em> for your<br/>cherished moments.</h2>
+            <p>Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.</p>
+            <div className="manifesto-actions">
+              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="button button-primary">
+                Follow on Instagram <ArrowUpRight size={17}/>
+              </a>
+              <a href="#contact" className="text-link">Inquire for your date <span>↗</span></a>
+            </div>
+            <div className="manifesto-number">32+ <span>— BESPOKE SETUPS IN ADEN & KHORMAKSAR</span></div>
           </div>
         </section>
 
         <section className="experience-section section-shell" id="experience">
           <div className="section-heading">
-            <div><p className="eyebrow">THE LOREN DIFFERENCE</p><h2>Made with purpose.<br/><em>Remembered</em> forever.</h2></div>
+            <div>
+              <p className="eyebrow">WHY CHOOSE LOREN EVENT</p>
+              <h2>Every detail intentional.<br/><em>Every moment</em> unforgettable.</h2>
+            </div>
           </div>
           <div className="values-grid">
-            <article className="value-card"><span>01</span><div className="value-icon">✳</div><h3>Thoughtful details</h3><p>Every touchpoint is considered, from the first hello to the final goodbye.</p></article>
-            <article className="value-card"><span>02</span><div className="value-icon">◌</div><h3>Real connection</h3><p>We create spaces where new ideas spark and meaningful connections grow.</p></article>
-            <article className="value-card"><span>03</span><div className="value-icon">↗</div><h3>Fresh perspective</h3><p>Creative concepts and a forward-looking approach to every gathering.</p></article>
+            <article className="value-card">
+              <span>01</span>
+              <div className="value-icon">✳</div>
+              <h3>Bespoke Ring & Stage Tables</h3>
+              <p>Fluted pedestals, custom velvet ring cases, crystal glassware, and curated jewelry vanity mirrors.</p>
+            </article>
+            <article className="value-card">
+              <span>02</span>
+              <div className="value-icon">✨</div>
+              <h3>Romantic Atmosphere</h3>
+              <p>Twilight fairy-lit canopies, draped chiffon fabrics, warm candlelight, and fresh rose arrangements.</p>
+            </article>
+            <article className="value-card">
+              <span>03</span>
+              <div className="value-icon">🦋</div>
+              <h3>Cared For by Sarah</h3>
+              <p>Personalized attention from the initial design consultation to the final magical celebration.</p>
+            </article>
           </div>
         </section>
 
         <section className="contact-section" id="contact">
           <div className="contact-glow"/>
           <div className="contact-inner">
-            <p className="eyebrow">HAVE SOMETHING IN MIND?</p>
-            <h2>Let's make<br/><em>it happen.</em></h2>
-            <p>Have an event to plan, an idea to explore or just want to say hello? We'd love to hear from you.</p>
-            <a className="button button-light" href="mailto:hello@lorenevent.com">Start a conversation <ArrowUpRight size={17}/></a>
+            <p className="eyebrow">READY TO CELEBRATE? · تواصل معنا</p>
+            <h2>Let's design<br/><em>your dream event.</em></h2>
+            <p>Planning a wedding, engagement, or special celebration in Yemen? Message us directly on Instagram or send an inquiry to discuss dates and bespoke styling packages.</p>
+            <div className="contact-actions">
+              <a className="button button-light" href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer">
+                DM on Instagram @loren_event <ArrowUpRight size={17}/>
+              </a>
+              <button className="button button-primary" onClick={() => setSelectedEvent(events[0])}>
+                Send inquiry form <ArrowUpRight size={17}/>
+              </button>
+            </div>
           </div>
-          <div className="contact-side-note">WEDDINGS · ENGAGEMENTS · CELEBRATIONS</div>
+          <div className="contact-side-note">📍 YEMEN · KHORMAKSAR · @SAR.H_KH · LOREN EVENT DESIGN</div>
         </section>
       </main>
 
       <footer className="footer section-shell">
-        <a className="brand footer-brand" href="#home"><span className="brand-mark">L</span><span>loren<span className="brand-light">event.</span></span></a>
-        <span className="footer-copy">© 2026 LOREN EVENT. MADE FOR MOMENTS.</span>
-        <div className="social-links"><a href="https://instagram.com" aria-label="Instagram"><Instagram size={17}/></a><a href="https://linkedin.com" aria-label="LinkedIn"><Linkedin size={17}/></a><a href="mailto:hello@lorenevent.com" aria-label="Email"><Mail size={17}/></a></div>
+        <a className="brand footer-brand" href="#home">
+          <span className="brand-mark">🦋</span>
+          <div className="brand-meta">
+            <span className="brand-title">loren<span className="brand-light">event.</span></span>
+            <span className="brand-subtitle">FOR EVENT DESIGN</span>
+          </div>
+        </a>
+        <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+        <div className="social-links">
+          <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Instagram">
+            <Instagram size={18}/>
+          </a>
+          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Facebook">
+            <Linkedin size={18}/>
+          </a>
+          <a href="mailto:hello@lorenevent.com" aria-label="Email inquiry">
+            <Mail size={18}/>
+          </a>
+        </div>
       </footer>
       <BookingModal event={selectedEvent} onClose={() => setSelectedEvent(null)}/>
     </>
