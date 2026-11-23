@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react';
-import { ArrowDown, ArrowUpRight, Sparkles, Mail, Shield, RefreshCw } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Sparkles,
+  Mail,
+  Shield,
+  Star,
+  Quote,
+  LayoutDashboard
+} from 'lucide-react';
 import Navbar from './components/Navbar';
 import EventCard from './components/EventCard';
 import BookingModal from './components/BookingModal';
@@ -7,13 +16,13 @@ import AdminLayout from './components/admin/AdminLayout';
 import AdminOverview from './components/admin/AdminOverview';
 import InquiriesManager from './components/admin/InquiriesManager';
 import PortfolioManager from './components/admin/PortfolioManager';
+import ServicesManager from './components/admin/ServicesManager';
+import TestimonialsManager from './components/admin/TestimonialsManager';
+import HomepageManager from './components/admin/HomepageManager';
+import SettingsManager from './components/admin/SettingsManager';
 import BackendHub from './components/admin/BackendHub';
-import {
-  getInquiries,
-  getShowcaseEvents,
-  getBackendConfig,
-  exportDatabaseJson
-} from './services/storage';
+import AdminLogin from './components/admin/AdminLogin';
+import { apiClient } from './services/apiClient';
 
 function Instagram({ size = 17, ...props }) {
   return (
@@ -35,36 +44,125 @@ function Linkedin({ size = 17, ...props }) {
   );
 }
 
-function App() {
-  const [view, setView] = useState('storefront'); // 'storefront' | 'admin'
-  const [adminTab, setAdminTab] = useState('overview'); // 'overview' | 'inquiries' | 'portfolio' | 'backend' | 'settings'
+export default function App() {
+  // Navigation / Routing view: 'storefront' | 'admin-login' | 'admin-dashboard'
+  const [currentRoute, setCurrentRoute] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      if (path === '/admin/login') return 'admin-login';
+      if (path === '/admin/dashboard' || path === '/admin') {
+        return apiClient.getToken() ? 'admin-dashboard' : 'admin-login';
+      }
+    }
+    return 'storefront';
+  });
+
+  const [adminTab, setAdminTab] = useState('overview');
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [filter, setFilter] = useState('ALL');
+
+  // Dynamic Data
   const [inquiries, setInquiries] = useState([]);
   const [showcases, setShowcases] = useState([]);
-  const [backendConfig, setBackendConfig] = useState(getBackendConfig());
+  const [services, setServices] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
+  const [siteContent, setSiteContent] = useState(null);
+  const [studioSettings, setStudioSettings] = useState(null);
+  const [backendConfig, setBackendConfig] = useState(apiClient.getConfig());
 
-  function refreshData() {
-    setInquiries(getInquiries());
-    setShowcases(getShowcaseEvents());
-    setBackendConfig(getBackendConfig());
+  // Route Synchronization Helper
+  function navigateTo(route) {
+    setCurrentRoute(route);
+    if (typeof window !== 'undefined' && window.history) {
+      let targetPath = '/';
+      if (route === 'admin-login') targetPath = '/admin/login';
+      else if (route === 'admin-dashboard') targetPath = '/admin/dashboard';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ route }, '', targetPath);
+      }
+    }
+  }
+
+  // Listen to browser popstate (Back/Forward buttons)
+  useEffect(() => {
+    function handlePopState() {
+      const path = window.location.pathname.toLowerCase();
+      if (path === '/admin/login') {
+        setCurrentRoute('admin-login');
+      } else if (path === '/admin/dashboard' || path === '/admin') {
+        setCurrentRoute(apiClient.getToken() ? 'admin-dashboard' : 'admin-login');
+      } else {
+        setCurrentRoute('storefront');
+      }
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  async function refreshData() {
+    try {
+      const [inqs, events, srvs, tests, content, settings] = await Promise.all([
+        apiClient.getInquiries(),
+        apiClient.getEvents(),
+        apiClient.getServices(),
+        apiClient.getTestimonials(),
+        apiClient.getSiteContent(),
+        apiClient.getSettings()
+      ]);
+
+      if (inqs) setInquiries(inqs);
+      if (events) setShowcases(events);
+      if (srvs) setServices(srvs);
+      if (tests) setTestimonials(tests);
+      if (content) setSiteContent(content);
+      if (settings) setStudioSettings(settings);
+      setBackendConfig(apiClient.getConfig());
+    } catch (err) {
+      console.warn('Data sync notice:', err.message);
+    }
   }
 
   useEffect(() => {
     refreshData();
-  }, []);
+    // Validate session if on dashboard
+    if (currentRoute === 'admin-dashboard') {
+      if (!apiClient.getToken()) {
+        navigateTo('admin-login');
+      } else {
+        apiClient.getMe().catch(() => navigateTo('admin-login'));
+      }
+    }
+  }, [currentRoute]);
 
   const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CONTRACTS', 'CELEBRATIONS'];
   const visibleEvents = filter === 'ALL'
     ? showcases
-    : showcases.filter(event => event.category === filter);
+    : showcases.filter(event => (event.category || '').toUpperCase() === filter);
 
-  if (view === 'admin') {
+  // ==========================================
+  // VIEW 1: DEDICATED ADMIN LOGIN (/admin/login)
+  // ==========================================
+  if (currentRoute === 'admin-login') {
+    return (
+      <AdminLogin
+        onLoginSuccess={() => {
+          navigateTo('admin-dashboard');
+        }}
+        onReturnHome={() => navigateTo('storefront')}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 2: ADMIN DASHBOARD (/admin/dashboard)
+  // ==========================================
+  if (currentRoute === 'admin-dashboard') {
     return (
       <AdminLayout
         activeTab={adminTab}
         onTabChange={setAdminTab}
-        onExitAdmin={() => setView('storefront')}
+        onExitAdmin={() => navigateTo('storefront')}
+        onLogout={() => navigateTo('admin-login')}
       >
         {adminTab === 'overview' && (
           <AdminOverview
@@ -86,102 +184,87 @@ function App() {
             onRefresh={refreshData}
           />
         )}
-        {adminTab === 'backend' && (
-          <BackendHub onRefresh={refreshData} />
+        {adminTab === 'services' && (
+          <ServicesManager onRefresh={refreshData} />
+        )}
+        {adminTab === 'testimonials' && (
+          <TestimonialsManager onRefresh={refreshData} />
+        )}
+        {adminTab === 'content' && (
+          <HomepageManager onRefresh={refreshData} />
         )}
         {adminTab === 'settings' && (
-          <div className="admin-panel settings-panel">
-            <div className="panel-header">
-              <div>
-                <h3>Studio & Branding Profile</h3>
-                <p>Public metadata for Loren Event on web and social media</p>
-              </div>
-            </div>
-
-            <div className="settings-grid-form">
-              <div className="settings-field">
-                <label>Brand Name</label>
-                <input readOnly value="Loren Event (Loren _event ✨🦋)" />
-              </div>
-              <div className="settings-field">
-                <label>Official Tagline</label>
-                <input readOnly value="FOR EVENT DESIGN" />
-              </div>
-              <div className="settings-field">
-                <label>Founder & Lead Designer</label>
-                <input readOnly value="Sarah (@sar.h_kh)" />
-              </div>
-              <div className="settings-field">
-                <label>Studio Location</label>
-                <input readOnly value="Yemen - Khormaksar, Aden" />
-              </div>
-              <div className="settings-field">
-                <label>Instagram Profile</label>
-                <input readOnly value="https://www.instagram.com/loren_event/" />
-              </div>
-              <div className="settings-field">
-                <label>Services Offered</label>
-                <input readOnly value="زفاف · خطوبة · عقد قران · حفلات خاصة" />
-              </div>
-            </div>
-
-            <div className="settings-danger-box">
-              <div>
-                <strong>Database Reset & Seed</strong>
-                <p>Restore default sample inquiries and showcases from Khormaksar gallery</p>
-              </div>
-              <button
-                className="button button-secondary"
-                onClick={() => {
-                  if (window.confirm('Reset database to default seed data?')) {
-                    localStorage.clear();
-                    refreshData();
-                  }
-                }}
-              >
-                <RefreshCw size={15}/>
-                <span>Reset Local Data</span>
-              </button>
-            </div>
-          </div>
+          <SettingsManager onRefresh={refreshData} />
+        )}
+        {adminTab === 'backend' && (
+          <BackendHub onRefresh={refreshData} />
         )}
       </AdminLayout>
     );
   }
 
-  // --- Public Storefront View ---
+  // ==========================================
+  // VIEW 3: PUBLIC STOREFRONT (100% UNTOUCHED DESIGN)
+  // ==========================================
+  const heroEyebrow = siteContent?.heroEyebrow || '📍 YEMEN · KHORMAKSAR · @SAR.H_KH';
+  const heroTitle = siteContent?.heroTitle || 'Moments that inspire forever.';
+  const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden. Lovingly imagined and crafted by Sarah.';
+  const heroImage = siteContent?.heroImage || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90';
+  const heroCtaText = siteContent?.heroCtaText || 'View showcases';
+  const heroTagline = siteContent?.heroTagline || 'زفاف · خطوبة · عقد قران · حفلات خاصة';
+
+  const aboutEyebrow = siteContent?.aboutEyebrow || 'ABOUT LOREN EVENT · @SAR.H_KH';
+  const aboutTitle = siteContent?.aboutTitle || 'Crafted with heart. Styled for your cherished moments.';
+  const aboutDescription = siteContent?.aboutDescription || 'Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.';
+  const aboutImage = siteContent?.aboutImage || 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85';
+  const aboutNumber = siteContent?.aboutNumber || '32+';
+  const aboutNumberLabel = siteContent?.aboutNumberLabel || '— BESPOKE SETUPS IN ADEN & KHORMAKSAR';
+
+  const contactEyebrow = siteContent?.contactEyebrow || 'READY TO CELEBRATE? · تواصل معنا';
+  const contactTitle = siteContent?.contactTitle || "Let's design your dream event.";
+  const contactDescription = siteContent?.contactDescription || 'Planning a wedding, engagement, or special celebration in Yemen? Message us directly on Instagram or send an inquiry to discuss dates and bespoke styling packages.';
+
+  const instagramUrl = studioSettings?.instagramUrl || 'https://www.instagram.com/loren_event/';
+  const contactEmail = studioSettings?.contactEmail || 'hello@lorenevent.com';
+
   return (
     <>
-      <Navbar onOpenAdmin={() => setView('admin')} />
+      <Navbar onOpenAdmin={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')} />
       <main>
+        {/* HERO SECTION */}
         <section className="hero section-shell" id="home">
           <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot"/> 📍 YEMEN · KHORMAKSAR · @SAR.H_KH</div>
+            <div className="eyebrow"><span className="eyebrow-dot"/> {heroEyebrow}</div>
             <h1>Moments<br/>that <span className="gradient-text">inspire</span><br/><em>forever.</em></h1>
-            <p className="hero-description">Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden. Lovingly imagined and crafted by Sarah.</p>
+            <p className="hero-description">{heroDescription}</p>
             <div className="hero-actions">
-              <a href="#events" className="button button-primary">View showcases <ArrowUpRight size={17}/></a>
-              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="text-link">
+              <a href="#events" className="button button-primary">{heroCtaText} <ArrowUpRight size={17}/></a>
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-link">
                 Instagram @loren_event <span>↗</span>
               </a>
             </div>
-            <div className="hero-note"><span className="note-line"/> زفاف · خطوبة · عقد قران · حفلات خاصة</div>
+            <div className="hero-note"><span className="note-line"/> {heroTagline}</div>
           </div>
           <div className="hero-visual">
             <div className="hero-image-main">
-              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90" alt="Twilight outdoor wedding canopy by Loren Event"/>
+              <img src={heroImage} alt="Twilight outdoor wedding canopy by Loren Event"/>
               <div className="image-shade"/>
               <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
             <div className="floating-tag"><Sparkles size={16}/><span>🦋 LOREN EVENT<br/>KHORMAKSAR · ADEN</span></div>
-            <div className="hero-stamp" onClick={() => setView('admin')} title="Loren Event · Open Admin Portal">
+            <div
+              className="hero-stamp"
+              onClick={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')}
+              title="Loren Event · Open Admin Portal"
+            >
               <img src="/logo.png" alt="Loren Event Logo" className="hero-stamp-logo" />
             </div>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>
         </section>
 
+        {/* TICKER */}
         <section className="ticker" aria-label="Loren Event services">
           <div className="ticker-track">
             {Array.from({length: 4}).map((_, i) => (
@@ -192,6 +275,7 @@ function App() {
           </div>
         </section>
 
+        {/* PORTFOLIO & SHOWCASES */}
         <section className="events-section section-shell" id="events">
           <div className="section-heading">
             <div>
@@ -221,24 +305,26 @@ function App() {
           </div>
         </section>
 
+        {/* MANIFESTO & ABOUT */}
         <section className="manifesto" id="about">
           <div className="manifesto-image">
-            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85" alt="Beautifully styled celebration dinner"/>
+            <img src={aboutImage} alt="Beautifully styled celebration dinner"/>
           </div>
           <div className="manifesto-content">
-            <p className="eyebrow">ABOUT LOREN EVENT · @SAR.H_KH</p>
+            <p className="eyebrow">{aboutEyebrow}</p>
             <h2>Crafted with heart.<br/><em>Styled</em> for your<br/>cherished moments.</h2>
-            <p>Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.</p>
+            <p>{aboutDescription}</p>
             <div className="manifesto-actions">
-              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="button button-primary">
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="button button-primary">
                 Follow on Instagram <ArrowUpRight size={17}/>
               </a>
               <a href="#contact" className="text-link">Inquire for your date <span>↗</span></a>
             </div>
-            <div className="manifesto-number">32+ <span>— BESPOKE SETUPS IN ADEN & KHORMAKSAR</span></div>
+            <div className="manifesto-number">{aboutNumber} <span>{aboutNumberLabel}</span></div>
           </div>
         </section>
 
+        {/* SIGNATURE SERVICES / EXPERIENCE */}
         <section className="experience-section section-shell" id="experience">
           <div className="section-heading">
             <div>
@@ -247,35 +333,82 @@ function App() {
             </div>
           </div>
           <div className="values-grid">
-            <article className="value-card">
-              <span>01</span>
-              <div className="value-icon">✳</div>
-              <h3>Bespoke Ring & Stage Tables</h3>
-              <p>Fluted pedestals, custom velvet ring cases, crystal glassware, and curated jewelry vanity mirrors.</p>
-            </article>
-            <article className="value-card">
-              <span>02</span>
-              <div className="value-icon">✨</div>
-              <h3>Romantic Atmosphere</h3>
-              <p>Twilight fairy-lit canopies, draped chiffon fabrics, warm candlelight, and fresh rose arrangements.</p>
-            </article>
-            <article className="value-card">
-              <span>03</span>
-              <div className="value-icon">🦋</div>
-              <h3>Cared For by Sarah</h3>
-              <p>Personalized attention from the initial design consultation to the final magical celebration.</p>
-            </article>
+            {(services.length > 0 ? services : [
+              {
+                id: 'srv-1',
+                order: 1,
+                icon: '✳',
+                title: 'Bespoke Ring & Stage Tables',
+                description: 'Fluted pedestals, custom velvet ring cases, crystal glassware, and curated jewelry vanity mirrors.'
+              },
+              {
+                id: 'srv-2',
+                order: 2,
+                icon: '✨',
+                title: 'Romantic Atmosphere',
+                description: 'Twilight fairy-lit canopies, draped chiffon fabrics, warm candlelight, and fresh rose arrangements.'
+              },
+              {
+                id: 'srv-3',
+                order: 3,
+                icon: '🦋',
+                title: 'Cared For by Sarah',
+                description: 'Personalized attention from the initial design consultation to the final magical celebration.'
+              }
+            ]).map((srv, idx) => (
+              <article key={srv.id || idx} className="value-card">
+                <span>0{idx + 1}</span>
+                <div className="value-icon">{srv.icon || '✨'}</div>
+                <h3>{srv.title}</h3>
+                {srv.arabicTitle && <p className="arabic-sub-front">{srv.arabicTitle}</p>}
+                <p>{srv.description}</p>
+              </article>
+            ))}
           </div>
         </section>
 
+        {/* CLIENT TESTIMONIALS (APPROVED REVIEWS) */}
+        {testimonials && testimonials.length > 0 && (
+          <section className="testimonials-section section-shell" id="testimonials">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">CLIENT LOVE · آراء عميلاتنا في عدن</p>
+                <h2>Words from our <em>cherished</em> brides.</h2>
+              </div>
+            </div>
+            <div className="testimonials-storefront-grid">
+              {testimonials.map(t => (
+                <div key={t.id} className="storefront-testimonial-card">
+                  <div className="stars-row">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        size={13}
+                        fill={i < (t.rating || 5) ? '#ff8da1' : 'none'}
+                        stroke={i < (t.rating || 5) ? '#ff8da1' : '#6b4b59'}
+                      />
+                    ))}
+                  </div>
+                  <p className="testimonial-text">"{t.quote}"</p>
+                  <div className="testimonial-author">
+                    <strong>{t.clientName}</strong>
+                    <span>{t.occasion}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* CONTACT & CONSULTATION */}
         <section className="contact-section" id="contact">
           <div className="contact-glow"/>
           <div className="contact-inner">
-            <p className="eyebrow">READY TO CELEBRATE? · تواصل معنا</p>
-            <h2>Let's design<br/><em>your dream event.</em></h2>
-            <p>Planning a wedding, engagement, or special celebration in Yemen? Message us directly on Instagram or send an inquiry to discuss dates and bespoke styling packages.</p>
+            <p className="eyebrow">{contactEyebrow}</p>
+            <h2>{contactTitle}</h2>
+            <p>{contactDescription}</p>
             <div className="contact-actions">
-              <a className="button button-light" href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer">
+              <a className="button button-light" href={instagramUrl} target="_blank" rel="noopener noreferrer">
                 DM on Instagram @loren_event <ArrowUpRight size={17}/>
               </a>
               <button className="button button-primary" onClick={() => setSelectedEvent(showcases[0] || null)}>
@@ -287,6 +420,7 @@ function App() {
         </section>
       </main>
 
+      {/* FOOTER */}
       <footer className="footer section-shell">
         <a className="brand footer-brand" href="#home">
           <img src="/logo.png" alt="Loren Event Logo" className="brand-logo-img" />
@@ -297,23 +431,27 @@ function App() {
         </a>
         <div className="footer-center">
           <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
-          <button className="footer-admin-btn" onClick={() => setView('admin')}>
+          <button
+            className="footer-admin-btn"
+            onClick={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')}
+          >
             <Shield size={12}/>
             <span>Admin Portal</span>
           </button>
         </div>
         <div className="social-links">
-          <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Instagram">
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Instagram">
             <Instagram size={18}/>
           </a>
-          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Facebook">
+          <a href={studioSettings?.facebookUrl || 'https://www.facebook.com'} target="_blank" rel="noopener noreferrer" aria-label="Loren Event on Facebook">
             <Linkedin size={18}/>
           </a>
-          <a href="mailto:hello@lorenevent.com" aria-label="Email inquiry">
+          <a href={`mailto:${contactEmail}`} aria-label="Email inquiry">
             <Mail size={18}/>
           </a>
         </div>
       </footer>
+
       <BookingModal
         event={selectedEvent}
         onClose={() => {
@@ -324,5 +462,3 @@ function App() {
     </>
   );
 }
-
-export default App;

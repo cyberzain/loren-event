@@ -6,14 +6,20 @@ import {
   MapPin,
   Sparkles,
   X,
-  ExternalLink,
-  Image as ImageIcon
+  Upload,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
-import { saveShowcaseEvent, deleteShowcaseEvent } from '../../services/storage';
+import { apiClient } from '../../services/apiClient';
 
 export default function PortfolioManager({ showcases, onRefresh }) {
   const [editingItem, setEditingItem] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [notification, setNotification] = useState(null);
+  const [filterCategory, setFilterCategory] = useState('ALL');
+
   const [form, setForm] = useState({
     title: '',
     category: 'WEDDINGS',
@@ -23,6 +29,16 @@ export default function PortfolioManager({ showcases, onRefresh }) {
     image: '',
     description: ''
   });
+
+  function notify(msg, type = 'success') {
+    setNotification({ msg, type });
+    setTimeout(() => setNotification(null), 3000);
+  }
+
+  const categories = ['ALL', 'WEDDINGS', 'ENGAGEMENTS', 'CONTRACTS', 'CELEBRATIONS'];
+  const visibleItems = filterCategory === 'ALL'
+    ? showcases
+    : showcases.filter(item => (item.category || '').toUpperCase() === filterCategory);
 
   function openCreateModal() {
     setEditingItem(null);
@@ -53,22 +69,54 @@ export default function PortfolioManager({ showcases, onRefresh }) {
     setShowModal(true);
   }
 
-  function handleSave(e) {
-    e.preventDefault();
-    saveShowcaseEvent(form);
-    setShowModal(false);
-    onRefresh();
+  async function handleFileUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const res = await apiClient.uploadImage(file);
+      setForm(prev => ({ ...prev, image: res.url }));
+      notify('Showcase image uploaded!');
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setUploading(false);
+    }
   }
 
-  function handleDelete(id) {
-    if (window.confirm('Are you sure you want to remove this showcase from the live website?')) {
-      deleteShowcaseEvent(id);
+  async function handleSave(e) {
+    e.preventDefault();
+    try {
+      await apiClient.saveEvent(form);
+      setShowModal(false);
+      notify(editingItem ? 'Showcase updated successfully!' : 'New showcase published to gallery!');
       onRefresh();
+    } catch (err) {
+      notify(err.message, 'error');
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await apiClient.deleteEvent(id);
+      setDeleteConfirmId(null);
+      notify('Showcase removed from gallery.');
+      onRefresh();
+    } catch (err) {
+      notify(err.message, 'error');
     }
   }
 
   return (
     <div className="portfolio-manager-root">
+      {notification && (
+        <div className={`admin-toast ${notification.type}`}>
+          {notification.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+          <span>{notification.msg}</span>
+        </div>
+      )}
+
+      {/* Header and Filter */}
       <div className="portfolio-header-bar">
         <div>
           <h3>Live Showcases ({showcases.length})</h3>
@@ -80,8 +128,25 @@ export default function PortfolioManager({ showcases, onRefresh }) {
         </button>
       </div>
 
+      {/* Filter Tabs */}
+      <div className="filter-row" style={{ marginBottom: '20px' }}>
+        <div className="filter-tabs">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              className={`filter-tab ${filterCategory === cat ? 'active' : ''}`}
+              onClick={() => setFilterCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <span className="event-count">{visibleItems.length} SHOWCASES</span>
+      </div>
+
+      {/* Grid of Showcases */}
       <div className="portfolio-admin-grid">
-        {showcases.map(item => (
+        {visibleItems.map(item => (
           <div key={item.id} className="portfolio-admin-card">
             <div className="portfolio-card-img-wrap">
               <img src={item.image} alt={item.title} />
@@ -94,10 +159,18 @@ export default function PortfolioManager({ showcases, onRefresh }) {
               <div className="card-actions-bar">
                 <span className="card-price-tag">{item.price}</span>
                 <div className="card-btn-group">
-                  <button className="icon-action-btn view-btn" onClick={() => openEditModal(item)} title="Edit Showcase">
+                  <button
+                    className="icon-action-btn view-btn"
+                    onClick={() => openEditModal(item)}
+                    title="Edit Showcase"
+                  >
                     <Edit3 size={14} />
                   </button>
-                  <button className="icon-action-btn delete-btn" onClick={() => handleDelete(item.id)} title="Delete Showcase">
+                  <button
+                    className="icon-action-btn delete-btn"
+                    onClick={() => setDeleteConfirmId(item.id)}
+                    title="Delete Showcase"
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -116,7 +189,7 @@ export default function PortfolioManager({ showcases, onRefresh }) {
                 <span className="eyebrow">{editingItem ? 'EDIT SHOWCASE' : 'NEW SHOWCASE'}</span>
                 <h2>{editingItem ? 'Update Showcase' : 'Add Showcase to Gallery'}</h2>
               </div>
-              <button className="modal-close" onClick={() => setShowModal(false)}><X size={18}/></button>
+              <button className="modal-close" onClick={() => setShowModal(false)}><X size={18} /></button>
             </div>
 
             <form onSubmit={handleSave} className="admin-modal-form">
@@ -173,15 +246,29 @@ export default function PortfolioManager({ showcases, onRefresh }) {
                 </label>
               </div>
 
-              <label>
-                High-Resolution Image URL
-                <input
-                  required
-                  placeholder="https://images.unsplash.com/..."
-                  value={form.image}
-                  onChange={e => setForm({ ...form, image: e.target.value })}
-                />
-              </label>
+              {/* Image Input + Upload */}
+              <div className="image-input-section">
+                <label>High-Resolution Image URL or Upload</label>
+                <div className="image-url-upload-row">
+                  <input
+                    required
+                    placeholder="https://images.unsplash.com/... or upload"
+                    value={form.image}
+                    onChange={e => setForm({ ...form, image: e.target.value })}
+                  />
+                  <label className="upload-btn-label">
+                    <Upload size={14} />
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      disabled={uploading}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                </div>
+              </div>
 
               {form.image && (
                 <div className="image-preview-box">
@@ -208,6 +295,25 @@ export default function PortfolioManager({ showcases, onRefresh }) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId && (
+        <div className="modal-backdrop" onClick={() => setDeleteConfirmId(null)}>
+          <div className="admin-modal confirm-delete-modal" onClick={e => e.stopPropagation()}>
+            <AlertCircle size={44} className="delete-icon" />
+            <h2>Remove Showcase?</h2>
+            <p>This design setup will be removed from your portfolio gallery.</p>
+            <div className="confirm-modal-actions">
+              <button className="button button-danger" onClick={() => handleDelete(deleteConfirmId)}>
+                Yes, Remove Showcase
+              </button>
+              <button className="button button-secondary" onClick={() => setDeleteConfirmId(null)}>
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}
