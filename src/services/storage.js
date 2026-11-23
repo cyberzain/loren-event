@@ -148,9 +148,16 @@ export function deleteShowcaseEvent(id) {
 }
 
 export function getBackendConfig() {
+  const isProduction = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  const autoBaseUrl = (typeof window !== 'undefined' && window.location.origin)
+    ? `${window.location.origin}/api/v1`
+    : 'http://localhost:5000/api/v1';
+
+  const envUrl = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL;
+
   const defaultConfig = {
-    apiBaseUrl: 'http://localhost:5000/api/v1',
-    mode: 'mock',
+    apiBaseUrl: envUrl || (isProduction ? autoBaseUrl : 'http://localhost:5000/api/v1'),
+    mode: isProduction ? 'live' : 'mock',
     apiKey: 'loren_live_sec_99a8b1c2',
     enableWebhooks: false,
     webhookUrl: 'https://api.lorenevent.com/webhooks/inquiries',
