@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 
@@ -11,8 +11,43 @@ export default function BookingModal({ event, onClose }) {
     phone: '',
     occasion: event?.category || 'WEDDINGS',
     date: '',
+    location: event?.place || '',
     notes: ''
   });
+
+  // Sync occasion and location when selected event changes
+  useEffect(() => {
+    if (event) {
+      setSubmitted(false);
+      setForm(prev => ({
+        ...prev,
+        occasion: event.category || prev.occasion || 'WEDDINGS',
+        location: prev.location || event.place || ''
+      }));
+    }
+  }, [event]);
+
+  // Lock background scroll when modal is open
+  useEffect(() => {
+    if (event) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [event]);
+
+  // Close with Escape key
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && event) {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [event, onClose]);
 
   if (!event) return null;
 
@@ -21,8 +56,12 @@ export default function BookingModal({ event, onClose }) {
     setLoading(true);
     try {
       await apiClient.submitInquiry({
-        ...form,
-        location: event?.place || 'Khormaksar · Aden',
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        occasion: form.occasion,
+        date: form.date,
+        location: form.location || event?.place || 'Khormaksar · Aden',
         notes: `${form.notes ? form.notes + ' · ' : ''}Showcase: ${event.title}`
       });
       setSubmitted(true);
@@ -38,7 +77,7 @@ export default function BookingModal({ event, onClose }) {
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
-        <button className="modal-close" onClick={onClose} aria-label="Close"><X/></button>
+        <button className="modal-close" onClick={onClose} aria-label="Close modal"><X size={18}/></button>
         {submitted ? (
           <div className="success-state">
             <CheckCircle2 size={48}/>
@@ -46,10 +85,12 @@ export default function BookingModal({ event, onClose }) {
             <h2>You're in good hands.</h2>
             <p>Thank you, {form.name}. Sarah & the Loren Event team will contact you to discuss your vision and prepare a bespoke quote.</p>
             <div className="modal-success-actions">
-              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="button button-primary">
+              <a href="https://www.instagram.com/loren_event/" target="_blank" rel="noopener noreferrer" className="button button-primary modal-success-insta-btn">
                 Follow @loren_event <ArrowUpRight size={16}/>
               </a>
-              <button className="text-link" onClick={onClose}>Close window</button>
+              <button type="button" className="modal-close-window-btn" onClick={onClose}>
+                Close window
+              </button>
             </div>
           </div>
         ) : (
@@ -59,12 +100,38 @@ export default function BookingModal({ event, onClose }) {
             <p className="modal-event-meta">{event.place} · {event.tag || event.category} · {event.price}</p>
             <form onSubmit={submit} className="booking-form">
               <div className="form-row-2">
-                <label>Your Name<input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="e.g. Sarah / فاطمة"/></label>
-                <label>Phone / WhatsApp<input required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="+967 ... / Phone"/></label>
+                <label>
+                  Your Name
+                  <input
+                    required
+                    value={form.name}
+                    onChange={e => setForm({...form, name: e.target.value})}
+                    placeholder="e.g. Sarah / فاطمة"
+                  />
+                </label>
+                <label>
+                  Phone / WhatsApp
+                  <input
+                    required
+                    type="tel"
+                    value={form.phone}
+                    onChange={e => setForm({...form, phone: e.target.value})}
+                    placeholder="+967 ... / Phone"
+                  />
+                </label>
               </div>
               <div className="form-row-2">
-                <label>Email Address (Optional)<input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="email@example.com"/></label>
-                <label>Occasion Type
+                <label>
+                  Email Address (Optional)
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={e => setForm({...form, email: e.target.value})}
+                    placeholder="email@example.com"
+                  />
+                </label>
+                <label>
+                  Occasion Type
                   <select value={form.occasion} onChange={e => setForm({...form, occasion: e.target.value})}>
                     <option value="WEDDINGS">Wedding (زفاف)</option>
                     <option value="ENGAGEMENTS">Engagement (خطوبة)</option>
@@ -73,8 +140,37 @@ export default function BookingModal({ event, onClose }) {
                   </select>
                 </label>
               </div>
-              <label>Estimated Event Date & Location<input value={form.date} onChange={e => setForm({...form, date: e.target.value})} placeholder="e.g. Next month in Khormaksar, Aden"/></label>
-              <label>Special Requests or Vision<textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} placeholder="Tell us about your colors, flowers, or specific setup ideas..."/></label>
+              <div className="form-row-2">
+                <label>
+                  Event Date
+                  <input
+                    type="date"
+                    required
+                    value={form.date}
+                    onChange={e => setForm({...form, date: e.target.value})}
+                    placeholder="Select your event date"
+                  />
+                </label>
+                <label>
+                  Event Location
+                  <input
+                    type="text"
+                    required
+                    value={form.location}
+                    onChange={e => setForm({...form, location: e.target.value})}
+                    placeholder="Enter your event location"
+                  />
+                </label>
+              </div>
+              <label>
+                Special Requests or Vision
+                <textarea
+                  rows={3}
+                  value={form.notes}
+                  onChange={e => setForm({...form, notes: e.target.value})}
+                  placeholder="Tell us about your colors, flowers, or specific setup ideas..."
+                />
+              </label>
               <button className="button button-primary button-full" type="submit" disabled={loading}>
                 {loading ? 'Sending Request...' : 'Send Design Inquiry ↗'}
               </button>

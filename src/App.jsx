@@ -12,6 +12,7 @@ import {
 import Navbar from './components/Navbar';
 import EventCard from './components/EventCard';
 import BookingModal from './components/BookingModal';
+import EventGalleryModal from './components/EventGalleryModal';
 import AdminLayout from './components/admin/AdminLayout';
 import AdminOverview from './components/admin/AdminOverview';
 import InquiriesManager from './components/admin/InquiriesManager';
@@ -59,6 +60,7 @@ export default function App() {
 
   const [adminTab, setAdminTab] = useState('overview');
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [galleryEvent, setGalleryEvent] = useState(null);
   const [filter, setFilter] = useState('ALL');
 
   // Dynamic Data
@@ -300,7 +302,12 @@ export default function App() {
           </div>
           <div className="events-grid">
             {visibleEvents.map(event => (
-              <EventCard key={event.id} event={event} onBook={setSelectedEvent}/>
+              <EventCard
+                key={event.id}
+                event={event}
+                onBook={setSelectedEvent}
+                onOpenGallery={setGalleryEvent}
+              />
             ))}
           </div>
         </section>
@@ -457,6 +464,15 @@ export default function App() {
         onClose={() => {
           setSelectedEvent(null);
           refreshData();
+        }}
+      />
+
+      <EventGalleryModal
+        event={galleryEvent}
+        onClose={() => setGalleryEvent(null)}
+        onBook={(ev) => {
+          setGalleryEvent(null);
+          setSelectedEvent(ev);
         }}
       />
     </>

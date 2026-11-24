@@ -117,7 +117,17 @@ export function getShowcaseEvents() {
       localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(defaultEvents));
       return defaultEvents;
     }
-    return JSON.parse(data);
+    const parsed = JSON.parse(data);
+    const merged = parsed.map(item => {
+      const def = defaultEvents.find(d => d.id === item.id);
+      return {
+        ...item,
+        coverImage: item.coverImage || def?.coverImage || item.image,
+        album: (item.album && item.album.length > 0) ? item.album : (def?.album || item.images || def?.images || [item.image]),
+        images: (item.images && item.images.length > 0) ? item.images : (def?.images || item.album || def?.album || [item.image])
+      };
+    });
+    return merged;
   } catch (err) {
     return defaultEvents;
   }

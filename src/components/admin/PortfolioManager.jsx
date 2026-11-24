@@ -49,6 +49,7 @@ export default function PortfolioManager({ showcases, onRefresh }) {
       place: 'Khormaksar · Aden',
       price: 'Bespoke Package',
       image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      images: ['https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85'],
       description: ''
     });
     setShowModal(true);
@@ -64,6 +65,7 @@ export default function PortfolioManager({ showcases, onRefresh }) {
       place: item.place,
       price: item.price,
       image: item.image,
+      images: item.images || (item.image ? [item.image] : []),
       description: item.description
     });
     setShowModal(true);

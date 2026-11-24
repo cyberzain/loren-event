@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowUpRight, Menu, X, LayoutDashboard } from 'lucide-react';
 
 function InstagramIcon({ size = 16, ...props }) {
@@ -20,6 +20,15 @@ const links = [
 
 export default function Navbar({ onOpenAdmin }) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && open) setOpen(false);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
   return (
     <header className="site-header">
       <a className="brand" href="#home" onClick={() => setOpen(false)}>
@@ -29,8 +38,14 @@ export default function Navbar({ onOpenAdmin }) {
           <span className="brand-subtitle">FOR EVENT DESIGN</span>
         </div>
       </a>
-      <button className="menu-toggle" aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
-        {open ? <X /> : <Menu />}
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-label="Toggle navigation"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <X size={22} /> : <Menu size={22} />}
       </button>
       <nav className={open ? 'nav-links open' : 'nav-links'}>
         {links.map(([label, href]) => (
@@ -40,7 +55,7 @@ export default function Navbar({ onOpenAdmin }) {
           <InstagramIcon size={14}/> <span>@loren_event</span>
         </a>
         {onOpenAdmin && (
-          <button className="nav-admin-btn" onClick={() => { setOpen(false); onOpenAdmin(); }} title="Open Admin Dashboard">
+          <button type="button" className="nav-admin-btn" onClick={() => { setOpen(false); onOpenAdmin(); }} title="Open Admin Dashboard">
             <LayoutDashboard size={14} />
             <span>Dashboard</span>
           </button>

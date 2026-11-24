@@ -136,8 +136,10 @@ export default function InquiriesManager({ inquiries, onRefresh }) {
 
   function generateWhatsAppLink(item) {
     const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
+    const dateText = item.date ? ` بتاريخ (${item.date})` : '';
+    const locText = item.location ? ` في ${item.location}` : '';
     const message = encodeURIComponent(
-      `مرحباً ${item.name}!\nنتواصل معك من لورين إيفينت (Loren Event ✨🦋) بخصوص طلب تنسيق (${item.occasion}) في ${item.location}.\nيسعدنا مناقشة التفاصيل وتصميم أجمل التنسيقات لمناسبتك!`
+      `مرحباً ${item.name}!\nنتواصل معك من لورين إيفينت (Loren Event ✨🦋) بخصوص طلب تنسيق (${item.occasion})${dateText}${locText}.\nيسعدنا مناقشة التفاصيل وتصميم أجمل التنسيقات لمناسبتك!`
     );
     return `https://wa.me/${cleanPhone}?text=${message}`;
   }

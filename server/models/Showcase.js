@@ -9,6 +9,7 @@ const ShowcaseSchema = new mongoose.Schema({
   place: { type: String, default: 'Khormaksar · Aden' },
   price: { type: String, default: 'Bespoke Design' },
   image: { type: String, required: true },
+  images: { type: [String], default: [] },
   description: { type: String, default: '' },
   status: { type: String, default: 'published' } // published, draft
 }, { timestamps: true });
