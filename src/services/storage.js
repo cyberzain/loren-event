@@ -158,7 +158,15 @@ export function deleteShowcaseEvent(id) {
 }
 
 export function getBackendConfig() {
-  const isProduction = typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  const isLocalhost = typeof window !== 'undefined' && (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.startsWith('10.') ||
+    window.location.hostname.startsWith('172.') ||
+    window.location.hostname.endsWith('.local')
+  );
+  const isProduction = typeof window !== 'undefined' && !isLocalhost;
   const autoBaseUrl = (typeof window !== 'undefined' && window.location.origin)
     ? `${window.location.origin}/api/v1`
     : 'http://localhost:5000/api/v1';
@@ -166,7 +174,7 @@ export function getBackendConfig() {
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL;
 
   const defaultConfig = {
-    apiBaseUrl: envUrl || (isProduction ? autoBaseUrl : 'http://localhost:5000/api/v1'),
+    apiBaseUrl: envUrl || autoBaseUrl,
     mode: isProduction ? 'live' : 'mock',
     apiKey: 'loren_live_sec_99a8b1c2',
     enableWebhooks: false,

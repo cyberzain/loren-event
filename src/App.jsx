@@ -45,18 +45,37 @@ function Linkedin({ size = 17, ...props }) {
   );
 }
 
+function getRouteFromLocation() {
+  if (typeof window === 'undefined') return 'storefront';
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const search = window.location.search.toLowerCase();
+
+  const isAdminLogin = path === '/admin/login' ||
+    hash === '#/admin/login' ||
+    hash === '#admin/login' ||
+    search.includes('admin=login');
+
+  const isAdminDashboard = path === '/admin/dashboard' ||
+    path === '/admin' ||
+    hash === '#/admin/dashboard' ||
+    hash === '#admin/dashboard' ||
+    hash === '#/admin' ||
+    hash === '#admin' ||
+    hash === '#dashboard' ||
+    search.includes('admin=dashboard') ||
+    search.includes('admin=true');
+
+  if (isAdminLogin) return 'admin-login';
+  if (isAdminDashboard) {
+    return apiClient.getToken() ? 'admin-dashboard' : 'admin-login';
+  }
+  return 'storefront';
+}
+
 export default function App() {
   // Navigation / Routing view: 'storefront' | 'admin-login' | 'admin-dashboard'
-  const [currentRoute, setCurrentRoute] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname.toLowerCase();
-      if (path === '/admin/login') return 'admin-login';
-      if (path === '/admin/dashboard' || path === '/admin') {
-        return apiClient.getToken() ? 'admin-dashboard' : 'admin-login';
-      }
-    }
-    return 'storefront';
-  });
+  const [currentRoute, setCurrentRoute] = useState(() => getRouteFromLocation());
 
   const [adminTab, setAdminTab] = useState('overview');
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -75,30 +94,37 @@ export default function App() {
   // Route Synchronization Helper
   function navigateTo(route) {
     setCurrentRoute(route);
-    if (typeof window !== 'undefined' && window.history) {
+    if (typeof window !== 'undefined') {
       let targetPath = '/';
-      if (route === 'admin-login') targetPath = '/admin/login';
-      else if (route === 'admin-dashboard') targetPath = '/admin/dashboard';
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ route }, '', targetPath);
+      let targetHash = '';
+      if (route === 'admin-login') {
+        targetPath = '/admin/login';
+        targetHash = '#/admin/login';
+      } else if (route === 'admin-dashboard') {
+        targetPath = '/admin/dashboard';
+        targetHash = '#/admin/dashboard';
+      }
+      try {
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({ route }, '', targetPath);
+        }
+      } catch {
+        window.location.hash = targetHash;
       }
     }
   }
 
-  // Listen to browser popstate (Back/Forward buttons)
+  // Listen to browser popstate and hashchange (Back/Forward, links, mobile hash)
   useEffect(() => {
-    function handlePopState() {
-      const path = window.location.pathname.toLowerCase();
-      if (path === '/admin/login') {
-        setCurrentRoute('admin-login');
-      } else if (path === '/admin/dashboard' || path === '/admin') {
-        setCurrentRoute(apiClient.getToken() ? 'admin-dashboard' : 'admin-login');
-      } else {
-        setCurrentRoute('storefront');
-      }
+    function handleRouting() {
+      setCurrentRoute(getRouteFromLocation());
     }
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', handleRouting);
+    window.addEventListener('hashchange', handleRouting);
+    return () => {
+      window.removeEventListener('popstate', handleRouting);
+      window.removeEventListener('hashchange', handleRouting);
+    };
   }, []);
 
   async function refreshData() {

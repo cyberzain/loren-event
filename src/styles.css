@@ -538,7 +538,7 @@ textarea:-webkit-autofill {
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
   }
   .nav-links.open { display: flex; }
-  .nav-cta { justify-content: center; }
+  .nav-cta, .nav-admin-btn { justify-content: center; }
   .brand { flex-shrink: 0; }
   .events-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .manifesto { grid-template-columns: 1fr; }
@@ -2377,6 +2377,15 @@ textarea:-webkit-autofill {
   position: relative;
   z-index: 2;
   animation: modalFadeIn 0.3s ease-out;
+}
+
+@media (max-width: 480px) {
+  .admin-login-page {
+    padding: 14px 10px;
+  }
+  .admin-login-card {
+    padding: 28px 18px;
+  }
 }
 
 .login-back-link {
