@@ -474,7 +474,12 @@ export default function App() {
           </div>
         </a>
         <div className="footer-center">
-          <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+          <div className="footer-center-content">
+            <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+            <span className="footer-credits">
+              Designed & Developed by <a href="https://instagram.com/cyber_zain_" target="_blank" rel="noopener noreferrer" className="dev-credit-link">cyber_zain_</a>
+            </span>
+          </div>
           <button
             className="footer-admin-btn"
             onClick={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')}
