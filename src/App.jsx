@@ -7,7 +7,8 @@ import {
   Shield,
   Star,
   Quote,
-  LayoutDashboard
+  LayoutDashboard,
+  ChevronRight
 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import EventCard from './components/EventCard';
@@ -236,7 +237,7 @@ export default function App() {
   // ==========================================
   const heroEyebrow = siteContent?.heroEyebrow || '📍 YEMEN · KHORMAKSAR · @SAR.H_KH';
   const heroTitle = siteContent?.heroTitle || 'Moments that inspire forever.';
-  const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden. Lovingly imagined and crafted by Sarah.';
+  const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.';
   const heroImage = siteContent?.heroImage || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90';
   const heroCtaText = siteContent?.heroCtaText || 'View showcases';
   const heroTagline = siteContent?.heroTagline || 'زفاف · خطوبة · عقد قران · حفلات خاصة';
@@ -268,7 +269,7 @@ export default function App() {
             <p className="hero-description">{heroDescription}</p>
             <div className="hero-actions">
               <a href="#events" className="button button-primary">{heroCtaText} <ArrowUpRight size={17}/></a>
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="button button-outline-glass">
                 Instagram @loren_event <span>↗</span>
               </a>
             </div>
@@ -280,13 +281,16 @@ export default function App() {
               <div className="image-shade"/>
               <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
-            <div className="floating-tag"><Sparkles size={16}/><span>🦋 LOREN EVENT<br/>KHORMAKSAR · ADEN</span></div>
+            <div className="floating-tag"><Sparkles size={15}/><span>✨ LOREN EVENT<br/>SHOWCASES · 2026</span></div>
             <div
               className="hero-stamp"
               onClick={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')}
-              title="Loren Event · Open Admin Portal"
+              title="Loren Event · Showcases"
             >
-              <img src="/logo.png" alt="Loren Event Logo" className="hero-stamp-logo" />
+              <div className="hero-stamp-arrows">
+                <ChevronRight size={22} className="stamp-arrow-1" />
+                <ChevronRight size={22} className="stamp-arrow-2" />
+              </div>
             </div>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>

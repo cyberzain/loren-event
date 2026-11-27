@@ -254,7 +254,7 @@ export const initialSiteContent = {
   key: 'homepage',
   heroEyebrow: '📍 YEMEN · KHORMAKSAR · @SAR.H_KH',
   heroTitle: 'Moments that inspire forever.',
-  heroDescription: 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden. Lovingly imagined and crafted by Sarah.',
+  heroDescription: 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.',
   heroImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90',
   heroCtaText: 'View showcases',
   heroTagline: 'زفاف · خطوبة · عقد قران · حفلات خاصة',
