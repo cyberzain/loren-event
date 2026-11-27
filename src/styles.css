@@ -402,7 +402,13 @@ h2 em { color:var(--accent-b); }
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 580px;
-  background: linear-gradient(145deg, rgba(116, 48, 59, 0.3) 0%, rgba(45, 14, 25, 0.48) 100%);
+  background-color: #240D1B;
+  background-image: 
+    linear-gradient(145deg, rgba(43, 14, 23, 0.72) 0%, rgba(36, 13, 27, 0.85) 100%),
+    url('/bg-silk-deep.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(242, 179, 188, 0.22);
@@ -455,7 +461,13 @@ h2 em { color:var(--accent-b); }
 .contact-section {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(116, 48, 59, 0.55) 0%, rgba(55, 18, 30, 0.75) 100%);
+  background-color: #240D1B;
+  background-image: 
+    linear-gradient(135deg, rgba(116, 48, 59, 0.72) 0%, rgba(45, 14, 25, 0.88) 100%),
+    url('/bg-silk-deep.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(242, 179, 188, 0.28);
@@ -962,6 +974,7 @@ textarea:-webkit-autofill {
 
 /* Standard Mobile Screens (<= 768px) */
 @media (max-width: 768px) {
+  body, .admin-shell, .admin-login-page { background-attachment: scroll; }
   .site-header { height: 66px; padding: 0 16px; }
   .nav-links { top: 66px; padding: 18px 5% 24px; gap: 16px; }
   .brand { gap: 10px; }
@@ -1106,10 +1119,14 @@ textarea:-webkit-autofill {
 .admin-shell {
   min-height: 100vh;
   display: flex;
-  background: #240D1B;
+  background-color: #240D1B;
   background-image: 
-    radial-gradient(circle at 10% 20%, rgba(204, 78, 108, 0.18) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(116, 48, 59, 0.22) 0%, transparent 45%);
+    linear-gradient(135deg, rgba(36, 13, 27, 0.78) 0%, rgba(20, 6, 14, 0.88) 100%),
+    url('/bg-silk-deep.jpg');
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
 }
@@ -2829,13 +2846,12 @@ textarea:-webkit-autofill {
   position: relative;
   background-color: #240D1B;
   background-image:
-    radial-gradient(circle at 18% 22%, rgba(204, 78, 108, 0.42), transparent 48%),
-    radial-gradient(circle at 82% 35%, rgba(116, 48, 59, 0.52), transparent 52%),
-    radial-gradient(circle at 50% 75%, rgba(213, 181, 130, 0.08), transparent 45%),
-    radial-gradient(circle at 25% 90%, rgba(204, 78, 108, 0.28), transparent 50%),
-    linear-gradient(160deg, #3d1421 0%, #240D1B 45%, #13040c 100%);
+    linear-gradient(135deg, rgba(36, 13, 27, 0.38) 0%, rgba(20, 6, 14, 0.52) 100%),
+    url('/bg-silk-light.jpg');
   background-attachment: fixed;
   background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   padding: 30px 20px;
   overflow: hidden;
 }

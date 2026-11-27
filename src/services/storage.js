@@ -118,6 +118,12 @@ export function getShowcaseEvents() {
       return defaultEvents;
     }
     const parsed = JSON.parse(data);
+    // If cached events contain old unsplash placeholders or mismatch count, sync with real artwork
+    const hasOldPlaceholders = parsed.some(item => (item.coverImage || item.image || '').includes('unsplash.com'));
+    if (hasOldPlaceholders || parsed.length !== defaultEvents.length) {
+      localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(defaultEvents));
+      return defaultEvents;
+    }
     const merged = parsed.map(item => {
       const def = defaultEvents.find(d => d.id === item.id);
       return {

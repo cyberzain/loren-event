@@ -328,7 +328,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <span className="event-count">0{visibleEvents.length} SHOWCASES</span>
+            <span className="event-count">{visibleEvents.length < 10 ? `0${visibleEvents.length}` : visibleEvents.length} SHOWCASES</span>
           </div>
           <div className="events-grid">
             {visibleEvents.map(event => (
