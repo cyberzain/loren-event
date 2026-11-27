@@ -10,7 +10,8 @@ import {
   CheckCircle2,
   HelpCircle,
   X,
-  ArrowLeft
+  ArrowLeft,
+  Shield
 } from 'lucide-react';
 import { apiClient } from '../../services/apiClient';
 
@@ -128,10 +129,10 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
             <img src="/logo.png" alt="Loren Event Logo" className="login-logo-img" />
           </div>
           <h1>loren<span className="brand-light">event.</span></h1>
-          <p className="login-subtitle">ADMINISTRATIVE PORTAL · بوابة الإدارة</p>
+          <p className="login-subtitle">ADMINISTRATIVE PORTAL | لوحة الإدارة</p>
           <div className="login-badge">
             <Sparkles size={12} />
-            <span>Authorized Personnel Only · Khormaksar, Aden</span>
+            <span>Authorized Personnel Only · 10am–12am, Aden</span>
           </div>
         </div>
 
@@ -227,7 +228,7 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
         {/* Quick Demo Helper Pill */}
         <div className="login-demo-helper">
           <button type="button" onClick={fillDemo} className="demo-credentials-pill">
-            <HelpCircle size={13} />
+            <Shield size={13} />
             <span>Use Default Credentials (admin@lorenevent.com / admin123)</span>
           </button>
         </div>

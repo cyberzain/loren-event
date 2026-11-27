@@ -238,7 +238,7 @@ export default function App() {
   const heroEyebrow = siteContent?.heroEyebrow || '📍 YEMEN · KHORMAKSAR · @SAR.H_KH';
   const heroTitle = siteContent?.heroTitle || 'Moments that inspire forever.';
   const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.';
-  const heroImage = siteContent?.heroImage || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90';
+  const heroImage = siteContent?.heroImage || '/hero-bouquet.jpg';
   const heroCtaText = siteContent?.heroCtaText || 'View showcases';
   const heroTagline = siteContent?.heroTagline || 'زفاف · خطوبة · عقد قران · حفلات خاصة';
 
@@ -277,7 +277,7 @@ export default function App() {
           </div>
           <div className="hero-visual">
             <div className="hero-image-main">
-              <img src={heroImage} alt="Twilight outdoor wedding canopy by Loren Event"/>
+              <img src={heroImage} alt="Luxury bridal flower bouquet arrangement by Loren Event"/>
               <div className="image-shade"/>
               <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
