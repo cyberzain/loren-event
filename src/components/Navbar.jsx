@@ -47,6 +47,13 @@ export default function Navbar({ onOpenAdmin }) {
       >
         {open ? <X size={22} /> : <Menu size={22} />}
       </button>
+      {open && (
+        <div
+          className="nav-backdrop"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       <nav className={open ? 'nav-links open' : 'nav-links'}>
         {links.map(([label, href]) => (
           <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>
