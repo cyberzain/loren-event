@@ -112,6 +112,11 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
 
   return (
     <div className="admin-login-page">
+      {/* Flower bouquet side accent matching Image 4 reference */}
+      <div className="login-flower-decor" aria-hidden="true">
+        <img src="/hero-bouquet.jpg" alt="" />
+      </div>
+
       {/* Background Ambience Orbs */}
       <div className="login-orb orb-1" />
       <div className="login-orb orb-2" />
