@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap');
+
 /* Loren Event — luxury rose, soft blush pink and rich burgundy colour theme */
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -182,8 +184,23 @@ button { cursor: pointer; }
 .eyebrow-dot { width:7px; height:7px; border-radius:50%; background:#E2C496; box-shadow:0 0 12px rgba(226, 196, 150, 0.85); }
 h1,h2,h3,p { margin-top:0; }
 h1,h2 { font-family:'Playfair Display', Georgia, serif; letter-spacing:-.025em; }
-h1 { font-size:clamp(66px,7.8vw,108px); line-height:1.02; font-weight:500; margin:0 0 27px; color:#ffffff; }
+h1 { font-size:clamp(54px,6.8vw,96px); line-height:1.05; font-weight:500; margin:0 0 27px; color:#ffffff; }
 h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-weight:400; color:#ffffff; }
+.hero-inspire {
+  font-family: 'Alex Brush', cursive, serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.2em;
+  line-height: 1.05;
+  color: #E2C496;
+  background: linear-gradient(135deg, #FFF0D6 0%, #E2C496 50%, #C49856 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  padding-right: 0.15em;
+  filter: drop-shadow(0 2px 14px rgba(226, 196, 150, 0.35));
+}
 .gradient-text, .gold-text {
   font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
@@ -251,6 +268,11 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
 .hero-note { display:flex; align-items:center; gap:12px; color:#F5BAC6; letter-spacing:1.7px; font-size:8px; margin-top:62px; }
 .note-line { width:34px; height:1px; background:#E2C496; }
 .hero-visual { position:relative; min-height:480px; }
+@media (min-width: 769px) {
+  .hero-visual {
+    transform: translateY(-28px);
+  }
+}
 .hero-image-main { position:absolute; inset:0 4% 0 7%; overflow:hidden; border-radius:48% 48% 4px 4px; border:1.5px solid rgba(255, 255, 255, 0.4); box-shadow:0 25px 70px rgba(70, 18, 36, 0.4), 0 0 35px rgba(222, 93, 123, 0.22); }
 .hero-image-main img { width:100%; height:100%; object-fit:cover; object-position:center 42%; filter:saturate(.98); }
 .image-shade { position:absolute; inset:0; background:linear-gradient(0deg,rgba(45,10,22,.85),transparent 55%),linear-gradient(120deg,rgba(222,93,123,.25),transparent 55%); }
@@ -296,35 +318,63 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
 }
 .hero-stamp {
   position: absolute;
-  z-index: 2;
-  right: -1%;
-  bottom: 12%;
-  width: 90px;
-  height: 90px;
+  z-index: 10;
+  right: -20px;
+  bottom: 8%;
+  width: 78px;
+  height: 78px;
   display: grid;
   place-content: center;
   text-align: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #E66584 0%, #D14567 50%, #8A263E 100%);
-  border: 2px solid rgba(226, 196, 150, 0.5);
+  background: linear-gradient(135deg, #E86B88 0%, #DE5D7B 45%, #B93556 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
   color: #ffffff;
-  box-shadow: 0 10px 35px rgba(209, 69, 103, 0.5);
+  box-shadow: 0 10px 35px rgba(222, 93, 123, 0.5), 0 0 25px rgba(222, 93, 123, 0.35);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  animation: stampPulse 3s ease-in-out infinite;
 }
+
+@keyframes stampPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 35px rgba(222, 93, 123, 0.5), 0 0 25px rgba(222, 93, 123, 0.35);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 14px 45px rgba(222, 93, 123, 0.7), 0 0 35px rgba(222, 93, 123, 0.5);
+  }
+}
+
 .hero-stamp:hover {
-  transform: scale(1.08);
-  border-color: #E2C496;
-  box-shadow: 0 14px 45px rgba(209, 69, 103, 0.7);
+  transform: scale(1.1) rotate(4deg);
+  border-color: #ffffff;
+  box-shadow: 0 16px 50px rgba(222, 93, 123, 0.8), 0 0 40px rgba(222, 93, 123, 0.6);
 }
+
 .hero-stamp-arrows {
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
 }
+
+.hero-stamp-arrows .stamp-arrow-1 {
+  margin-right: -13px;
+  transition: transform 0.25s ease;
+}
+
 .hero-stamp-arrows .stamp-arrow-2 {
-  margin-left: -12px;
+  transition: transform 0.25s ease;
+}
+
+.hero-stamp:hover .hero-stamp-arrows .stamp-arrow-1 {
+  transform: translateX(2px);
+}
+.hero-stamp:hover .hero-stamp-arrows .stamp-arrow-2 {
+  transform: translateX(4px);
 }
 .hero-orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:.22; pointer-events:none; }
 .orb-one { width:280px;height:280px;background:#DE5D7B;top:5%;left:30%; }
@@ -1222,10 +1272,14 @@ textarea:-webkit-autofill {
     width: 66px;
     height: 66px;
     font-size: 10px;
+    z-index: 10;
   }
   .hero-stamp-arrows svg {
     width: 18px;
     height: 18px;
+  }
+  .hero-stamp-arrows .stamp-arrow-1 {
+    margin-right: -10px;
   }
   .scroll-cue {
     position: static;

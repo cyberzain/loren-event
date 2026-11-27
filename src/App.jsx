@@ -235,7 +235,8 @@ export default function App() {
   // ==========================================
   // VIEW 3: PUBLIC STOREFRONT (100% UNTOUCHED DESIGN)
   // ==========================================
-  const heroEyebrow = siteContent?.heroEyebrow || '📍 YEMEN · KHORMAKSAR · @SAR.H_KH';
+  const rawEyebrow = siteContent?.heroEyebrow || 'YEMEN · KHORMAKSAR';
+  const heroEyebrow = rawEyebrow.replace(/\s*[·•-]\s*@SAR[._]H_KH/gi, '').replace(/@SAR[._]H_KH/gi, '').replace(/^📍\s*/, '').trim() || 'YEMEN · KHORMAKSAR';
   const heroTitle = siteContent?.heroTitle || 'Moments that inspire forever.';
   const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.';
   const heroImage = siteContent?.heroImage || '/hero-bouquet.jpg';
@@ -265,7 +266,12 @@ export default function App() {
           <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-dot"/> {heroEyebrow}</div>
-            <h1>Moments<br/>that <span className="gradient-text">inspire</span><br/><em>forever.</em></h1>
+            <h1>
+              Moments<br/>
+              that<br/>
+              <span className="hero-inspire">inspire.</span><br/>
+              <em>forever.</em>
+            </h1>
             <p className="hero-description">{heroDescription}</p>
             <div className="hero-actions">
               <a href="#events" className="button button-primary">{heroCtaText} <ArrowUpRight size={17}/></a>
@@ -282,16 +288,17 @@ export default function App() {
               <div className="image-caption"><span>01 / EVENT DESIGN</span><strong>Feel the romance.</strong></div>
             </div>
             <div className="floating-tag"><Sparkles size={15}/><span>✨ LOREN EVENT<br/>SHOWCASES · 2026</span></div>
-            <div
+            <a
+              href="#events"
               className="hero-stamp"
-              onClick={() => navigateTo(apiClient.getToken() ? 'admin-dashboard' : 'admin-login')}
-              title="Loren Event · Showcases"
+              title="Explore Loren Event Showcases"
+              aria-label="Explore Loren Event Showcases"
             >
               <div className="hero-stamp-arrows">
                 <ChevronRight size={22} className="stamp-arrow-1" />
                 <ChevronRight size={22} className="stamp-arrow-2" />
               </div>
-            </div>
+            </a>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>
         </section>
