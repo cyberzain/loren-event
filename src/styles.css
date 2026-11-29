@@ -318,40 +318,28 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
 }
 .hero-stamp {
   position: absolute;
-  z-index: 10;
-  right: -20px;
-  bottom: 8%;
-  width: 78px;
-  height: 78px;
+  z-index: 5;
+  right: -1%;
+  bottom: 12%;
+  width: 90px;
+  height: 90px;
   display: grid;
   place-content: center;
   text-align: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #E86B88 0%, #DE5D7B 45%, #B93556 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, #e0607e 0%, #CC4E6C 50%, #74303B 100%);
+  border: 2px solid rgba(242, 179, 188, 0.45);
+  box-shadow: 0 0 0 6px rgba(222, 93, 123, 0.22), 0 0 0 7.5px rgba(255, 255, 255, 0.35), 0 10px 40px rgba(204, 78, 108, 0.45);
   color: #ffffff;
-  box-shadow: 0 10px 35px rgba(222, 93, 123, 0.5), 0 0 25px rgba(222, 93, 123, 0.35);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s ease;
   text-decoration: none;
-  animation: stampPulse 3s ease-in-out infinite;
-}
-
-@keyframes stampPulse {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 10px 35px rgba(222, 93, 123, 0.5), 0 0 25px rgba(222, 93, 123, 0.35);
-  }
-  50% {
-    transform: scale(1.05);
-    box-shadow: 0 14px 45px rgba(222, 93, 123, 0.7), 0 0 35px rgba(222, 93, 123, 0.5);
-  }
 }
 
 .hero-stamp:hover {
-  transform: scale(1.1) rotate(4deg);
-  border-color: #ffffff;
-  box-shadow: 0 16px 50px rgba(222, 93, 123, 0.8), 0 0 40px rgba(222, 93, 123, 0.6);
+  transform: scale(1.08);
+  border-color: #F2B3BC;
+  box-shadow: 0 0 0 8px rgba(222, 93, 123, 0.32), 0 0 0 9.5px rgba(255, 255, 255, 0.55), 0 14px 45px rgba(204, 78, 108, 0.65);
 }
 
 .hero-stamp-arrows {
@@ -361,20 +349,8 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
   color: #ffffff;
 }
 
-.hero-stamp-arrows .stamp-arrow-1 {
-  margin-right: -13px;
-  transition: transform 0.25s ease;
-}
-
 .hero-stamp-arrows .stamp-arrow-2 {
-  transition: transform 0.25s ease;
-}
-
-.hero-stamp:hover .hero-stamp-arrows .stamp-arrow-1 {
-  transform: translateX(2px);
-}
-.hero-stamp:hover .hero-stamp-arrows .stamp-arrow-2 {
-  transform: translateX(4px);
+  margin-left: -12px;
 }
 .hero-orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:.22; pointer-events:none; }
 .orb-one { width:280px;height:280px;background:#DE5D7B;top:5%;left:30%; }
@@ -1272,14 +1248,15 @@ textarea:-webkit-autofill {
     width: 66px;
     height: 66px;
     font-size: 10px;
-    z-index: 10;
+    z-index: 5;
+    box-shadow: 0 0 0 5px rgba(222, 93, 123, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.35), 0 8px 30px rgba(204, 78, 108, 0.45);
   }
   .hero-stamp-arrows svg {
     width: 18px;
     height: 18px;
   }
-  .hero-stamp-arrows .stamp-arrow-1 {
-    margin-right: -10px;
+  .hero-stamp-arrows .stamp-arrow-2 {
+    margin-left: -10px;
   }
   .scroll-cue {
     position: static;

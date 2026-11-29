@@ -237,7 +237,7 @@ export default function App() {
   // ==========================================
   const rawEyebrow = siteContent?.heroEyebrow || 'YEMEN · KHORMAKSAR';
   const heroEyebrow = rawEyebrow.replace(/\s*[·•-]\s*@SAR[._]H_KH/gi, '').replace(/@SAR[._]H_KH/gi, '').replace(/^📍\s*/, '').trim() || 'YEMEN · KHORMAKSAR';
-  const heroTitle = siteContent?.heroTitle || 'Moments that inspire forever.';
+  const heroTitle = siteContent?.heroTitle ? siteContent.heroTitle.replace(/\.+$/, '') : 'Moments that inspire forever';
   const heroDescription = siteContent?.heroDescription || 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.';
   const heroImage = siteContent?.heroImage || '/hero-bouquet.jpg';
   const heroCtaText = siteContent?.heroCtaText || 'View showcases';
@@ -269,8 +269,8 @@ export default function App() {
             <h1>
               Moments<br/>
               that<br/>
-              <span className="hero-inspire">inspire.</span><br/>
-              <em>forever.</em>
+              <span className="hero-inspire">inspire</span><br/>
+              <em>forever</em>
             </h1>
             <p className="hero-description">{heroDescription}</p>
             <div className="hero-actions">
