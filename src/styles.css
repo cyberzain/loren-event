@@ -321,16 +321,13 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
   z-index: 5;
   right: -1%;
   bottom: 12%;
-  width: 90px;
-  height: 90px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-content: center;
-  text-align: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e0607e 0%, #CC4E6C 50%, #74303B 100%);
-  border: 2px solid rgba(242, 179, 188, 0.45);
-  box-shadow: 0 0 0 6px rgba(222, 93, 123, 0.22), 0 0 0 7.5px rgba(255, 255, 255, 0.35), 0 10px 40px rgba(204, 78, 108, 0.45);
-  color: #ffffff;
+  background: radial-gradient(circle at 35% 30%, #ff8da1, #e84384 55%, #9d174d 100%);
+  box-shadow: 0 10px 40px rgba(232, 67, 132, 0.45);
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;
@@ -338,19 +335,17 @@ h1 em { font-family:'Playfair Display', Georgia, serif; font-style:italic; font-
 
 .hero-stamp:hover {
   transform: scale(1.08);
-  border-color: #F2B3BC;
-  box-shadow: 0 0 0 8px rgba(222, 93, 123, 0.32), 0 0 0 9.5px rgba(255, 255, 255, 0.55), 0 14px 45px rgba(204, 78, 108, 0.65);
+  box-shadow: 0 14px 45px rgba(232, 67, 132, 0.65);
 }
 
-.hero-stamp-arrows {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-}
-
-.hero-stamp-arrows .stamp-arrow-2 {
-  margin-left: -12px;
+.hero-stamp-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+  display: block;
 }
 .hero-orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:.22; pointer-events:none; }
 .orb-one { width:280px;height:280px;background:#DE5D7B;top:5%;left:30%; }
@@ -1245,18 +1240,15 @@ textarea:-webkit-autofill {
     position: absolute;
     right: 14px;
     bottom: 14px;
-    width: 66px;
-    height: 66px;
-    font-size: 10px;
+    width: 72px;
+    height: 72px;
     z-index: 5;
-    box-shadow: 0 0 0 5px rgba(222, 93, 123, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.35), 0 8px 30px rgba(204, 78, 108, 0.45);
+    box-shadow: 0 8px 30px rgba(232, 67, 132, 0.45);
   }
-  .hero-stamp-arrows svg {
-    width: 18px;
-    height: 18px;
-  }
-  .hero-stamp-arrows .stamp-arrow-2 {
-    margin-left: -10px;
+  .hero-stamp-logo {
+    width: 42px;
+    height: 42px;
+    border-width: 2px;
   }
   .scroll-cue {
     position: static;
@@ -1634,6 +1626,7 @@ textarea:-webkit-autofill {
   .hero-visual { height: 300px; min-height: 300px; }
   .hero-image-main { height: 300px; }
   .hero-stamp { width: 58px; height: 58px; }
+  .hero-stamp-logo { width: 34px; height: 34px; }
   .floating-tag { font-size: 7.5px; padding: 6px 10px; }
   .button { min-height: 44px; padding: 0 16px; font-size: 11.5px; }
   .booking-modal { padding: 22px 14px; }

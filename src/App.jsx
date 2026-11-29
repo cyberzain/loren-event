@@ -291,13 +291,10 @@ export default function App() {
             <a
               href="#events"
               className="hero-stamp"
-              title="Explore Loren Event Showcases"
+              title="Loren Event · Showcases"
               aria-label="Explore Loren Event Showcases"
             >
-              <div className="hero-stamp-arrows">
-                <ChevronRight size={22} className="stamp-arrow-1" />
-                <ChevronRight size={22} className="stamp-arrow-2" />
-              </div>
+              <img src="/logo.png" alt="Loren Event Logo" className="hero-stamp-logo" />
             </a>
           </div>
           <a className="scroll-cue" href="#events"><ArrowDown size={15}/> SCROLL TO EXPLORE</a>
