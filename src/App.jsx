@@ -494,8 +494,8 @@ export default function App() {
                         <Star
                           key={i}
                           size={14}
-                          fill={i < (t.rating || 5) ? '#E2C496' : 'none'}
-                          stroke={i < (t.rating || 5) ? '#E2C496' : '#a87d94'}
+                          fill={i < (t.rating || 5) ? '#D5B582' : 'none'}
+                          stroke={i < (t.rating || 5) ? '#D5B582' : '#E78BA6'}
                         />
                       ))}
                     </div>
@@ -576,8 +576,8 @@ export default function App() {
                     >
                       <Star
                         size={20}
-                        fill={reviewForm.rating >= starValue ? '#E2C496' : 'none'}
-                        stroke={reviewForm.rating >= starValue ? '#E2C496' : '#caa0b2'}
+                        fill={reviewForm.rating >= starValue ? '#D5B582' : 'none'}
+                        stroke={reviewForm.rating >= starValue ? '#D5B582' : '#E78BA6'}
                       />
                     </button>
                   ))}

@@ -79,7 +79,7 @@ export default function TestimonialsManager({ onRefresh }) {
           <p>View and moderate authentic reviews submitted by customers on the public storefront</p>
         </div>
         <div className="reviews-count-pill">
-          <Star size={14} fill="#E2C496" stroke="#E2C496" />
+          <Star size={14} fill="#D5B582" stroke="#D5B582" />
           <span>{testimonials.length} {testimonials.length === 1 ? 'Review' : 'Reviews'}</span>
         </div>
       </div>
@@ -105,8 +105,8 @@ export default function TestimonialsManager({ onRefresh }) {
                     <Star
                       key={i}
                       size={14}
-                      fill={i < (t.rating || 5) ? '#E2C496' : 'none'}
-                      stroke={i < (t.rating || 5) ? '#E2C496' : '#caa0b2'}
+                      fill={i < (t.rating || 5) ? '#D5B582' : 'none'}
+                      stroke={i < (t.rating || 5) ? '#D5B582' : '#E78BA6'}
                     />
                   ))}
                 </div>
@@ -177,8 +177,8 @@ export default function TestimonialsManager({ onRefresh }) {
                 <Star
                   key={i}
                   size={18}
-                  fill={i < (readingReview.rating || 5) ? '#E2C496' : 'none'}
-                  stroke={i < (readingReview.rating || 5) ? '#E2C496' : '#caa0b2'}
+                  fill={i < (readingReview.rating || 5) ? '#D5B582' : 'none'}
+                  stroke={i < (readingReview.rating || 5) ? '#D5B582' : '#E78BA6'}
                 />
               ))}
               <span>{readingReview.rating || 5} / 5 Stars</span>
