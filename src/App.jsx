@@ -246,7 +246,8 @@ export default function App() {
   const aboutEyebrow = siteContent?.aboutEyebrow || 'ABOUT LOREN EVENT · @SAR.H_KH';
   const aboutTitle = siteContent?.aboutTitle || 'Crafted with heart. Styled for your cherished moments.';
   const aboutDescription = siteContent?.aboutDescription || 'Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.';
-  const aboutImage = siteContent?.aboutImage || 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85';
+  const rawAboutImage = siteContent?.aboutImage;
+  const aboutImage = (!rawAboutImage || rawAboutImage.includes('photo-1511795409834')) ? '/about-stage.jpg' : rawAboutImage;
   const aboutNumber = siteContent?.aboutNumber || '32+';
   const aboutNumberLabel = siteContent?.aboutNumberLabel || '— BESPOKE SETUPS IN ADEN & KHORMAKSAR';
 
@@ -349,7 +350,7 @@ export default function App() {
         {/* MANIFESTO & ABOUT */}
         <section className="manifesto" id="about">
           <div className="manifesto-image">
-            <img src={aboutImage} alt="Beautifully styled celebration dinner"/>
+            <img src={aboutImage} alt="Illuminated golden floral wedding stage arch at sunset by Loren Event"/>
           </div>
           <div className="manifesto-content">
             <p className="eyebrow">{aboutEyebrow}</p>
