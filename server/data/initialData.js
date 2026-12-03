@@ -326,74 +326,9 @@ export const initialInquiries = [
   }
 ];
 
-export const initialServices = [
-  {
-    id: 'srv-1',
-    title: 'Bespoke Ring & Stage Tables',
-    arabicTitle: 'طاولات دبل ومسارح خاصة',
-    icon: '✳',
-    description: 'Fluted pedestals, custom velvet ring cases, crystal glassware, and curated jewelry vanity mirrors.',
-    price: 'Custom Styling',
-    image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    order: 1
-  },
-  {
-    id: 'srv-2',
-    title: 'Romantic Atmosphere & Lighting',
-    arabicTitle: 'إضاءة رومانسية وممرات ورد',
-    icon: '✨',
-    description: 'Twilight fairy-lit canopies, draped chiffon fabrics, warm candlelight, and fresh rose arrangements.',
-    price: 'Bespoke Package',
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    order: 2
-  },
-  {
-    id: 'srv-3',
-    title: 'Cared For by Sarah',
-    arabicTitle: 'عناية كاملة وإشراف شخصي من سارة',
-    icon: '🦋',
-    description: 'Personalized attention from the initial design consultation to the final magical celebration in Aden.',
-    price: 'Signature Service',
-    image: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80',
-    published: true,
-    order: 3
-  }
-];
+export const initialServices = [];
 
-export const initialTestimonials = [
-  {
-    id: 'test-1',
-    clientName: 'فاطمة السعدي (Fatima Al-Saadi)',
-    occasion: 'Wedding Celebration · Khormaksar',
-    quote: 'Sarah made our wedding night feel like an absolute fairytale in Aden. Every candle, flower, and chiffon drape was executed to perfection.',
-    rating: 5,
-    location: 'Aden, Yemen',
-    date: 'November 2026',
-    approved: true
-  },
-  {
-    id: 'test-2',
-    clientName: 'ريم وطارق (Reem & Tariq)',
-    occasion: 'Engagement Ceremony · Khormaksar',
-    quote: 'The ring table and fluted pedestals were breathtaking. All our guests were taking photos all night. Thank you Loren Event!',
-    rating: 5,
-    location: 'Aden, Yemen',
-    date: 'October 2026',
-    approved: true
-  },
-  {
-    id: 'test-3',
-    clientName: 'مريم باعبيد (Mariam Ba-Obaid)',
-    occasion: 'Katb Ktab Presentation · Al-Mansoorah',
-    quote: 'The royal mirror console and floral styling for our contract ceremony was pure elegance. Sarah is truly Aden’s most talented stylist.',
-    rating: 5,
-    location: 'Aden, Yemen',
-    date: 'September 2026',
-    approved: true
-  }
-];
+export const initialTestimonials = [];
 
 export const initialSiteContent = {
   key: 'homepage',
@@ -406,7 +341,7 @@ export const initialSiteContent = {
   aboutEyebrow: 'ABOUT LOREN EVENT · @SAR.H_KH',
   aboutTitle: 'Crafted with heart. Styled for your cherished moments.',
   aboutDescription: 'Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.',
-  aboutImage: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1400&q=85',
+  aboutImage: '/about-stage.jpg',
   aboutNumber: '32+',
   aboutNumberLabel: '— BESPOKE SETUPS IN ADEN & KHORMAKSAR',
   contactEyebrow: 'READY TO CELEBRATE? · تواصل معنا',

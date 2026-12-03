@@ -8,7 +8,8 @@ import {
   Star,
   Quote,
   LayoutDashboard,
-  ChevronRight
+  ChevronRight,
+  CheckCircle2
 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import EventCard from './components/EventCard';
@@ -91,6 +92,16 @@ export default function App() {
   const [siteContent, setSiteContent] = useState(null);
   const [studioSettings, setStudioSettings] = useState(null);
   const [backendConfig, setBackendConfig] = useState(apiClient.getConfig());
+
+  // Customer Review Form State
+  const [reviewForm, setReviewForm] = useState({
+    clientName: '',
+    occasion: 'Wedding',
+    quote: '',
+    rating: 5
+  });
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState(null);
 
   // Route Synchronization Helper
   function navigateTo(route) {
@@ -197,6 +208,7 @@ export default function App() {
           <AdminOverview
             inquiries={inquiries}
             showcases={showcases}
+            services={services}
             backendConfig={backendConfig}
             onNavigate={setAdminTab}
           />
@@ -231,6 +243,51 @@ export default function App() {
       </AdminLayout>
     );
   }
+
+  async function handleReviewSubmit(e) {
+    e.preventDefault();
+    if (!reviewForm.clientName.trim() || !reviewForm.quote.trim()) return;
+    setReviewSubmitting(true);
+    setReviewFeedback(null);
+    try {
+      const payload = {
+        clientName: reviewForm.clientName.trim(),
+        occasion: reviewForm.occasion,
+        quote: reviewForm.quote.trim(),
+        rating: Number(reviewForm.rating) || 5,
+        date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        approved: true
+      };
+      const res = await apiClient.saveTestimonial(payload);
+      const savedReview = res?.testimonial || { ...payload, id: `test-${Date.now()}` };
+      setTestimonials(prev => [savedReview, ...(prev || [])]);
+      setReviewForm({
+        clientName: '',
+        occasion: 'Wedding',
+        quote: '',
+        rating: 5
+      });
+      setReviewFeedback({
+        type: 'success',
+        message: 'Thank you for sharing your experience! Your review is now live.'
+      });
+      refreshData();
+    } catch (err) {
+      setReviewFeedback({
+        type: 'error',
+        message: err.message || 'Could not submit review right now. Please try again.'
+      });
+    } finally {
+      setReviewSubmitting(false);
+    }
+  }
+
+  const activeServices = (services || []).filter(
+    srv => srv && srv.published !== false && srv.status !== 'inactive'
+  );
+  const visibleTestimonials = (testimonials || []).filter(
+    t => t && t.approved !== false
+  );
 
   // ==========================================
   // VIEW 3: PUBLIC STOREFRONT (100% UNTOUCHED DESIGN)
@@ -370,77 +427,184 @@ export default function App() {
         <section className="experience-section section-shell" id="experience">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">WHY CHOOSE LOREN EVENT</p>
+              <p className="eyebrow">SERVICES · باقات وخدمات لورين</p>
               <h2>Every detail intentional.<br/><em>Every moment</em> unforgettable.</h2>
             </div>
+            <p className="section-intro">Curated floral artistry, stage styling, and bespoke design packages tailored for weddings, engagements, and celebrations.</p>
           </div>
-          <div className="values-grid">
-            {(services.length > 0 ? services : [
-              {
-                id: 'srv-1',
-                order: 1,
-                icon: '✳',
-                title: 'Bespoke Ring & Stage Tables',
-                description: 'Fluted pedestals, custom velvet ring cases, crystal glassware, and curated jewelry vanity mirrors.'
-              },
-              {
-                id: 'srv-2',
-                order: 2,
-                icon: '✨',
-                title: 'Romantic Atmosphere',
-                description: 'Twilight fairy-lit canopies, draped chiffon fabrics, warm candlelight, and fresh rose arrangements.'
-              },
-              {
-                id: 'srv-3',
-                order: 3,
-                icon: '🦋',
-                title: 'Cared For by Sarah',
-                description: 'Personalized attention from the initial design consultation to the final magical celebration.'
-              }
-            ]).map((srv, idx) => (
-              <article key={srv.id || idx} className="value-card">
-                <span>0{idx + 1}</span>
-                <div className="value-icon">{srv.icon || '✨'}</div>
-                <h3>{srv.title}</h3>
-                {srv.arabicTitle && <p className="arabic-sub-front">{srv.arabicTitle}</p>}
-                <p>{srv.description}</p>
-              </article>
-            ))}
-          </div>
+          {activeServices.length === 0 ? (
+            <div className="services-storefront-empty">
+              <Sparkles size={28} />
+              <h3>Bespoke Services Coming Soon</h3>
+              <p>Our curated event styling packages are being updated. Please contact us or inquire directly for custom wedding and celebration styling.</p>
+            </div>
+          ) : (
+            <div className="services-storefront-grid">
+              {activeServices.map((srv, idx) => (
+                <article key={srv.id || idx} className="service-storefront-card">
+                  {srv.image ? (
+                    <div className="service-storefront-media">
+                      <img src={srv.image} alt={srv.title} />
+                      {srv.category && <span className="service-storefront-cat">{srv.category}</span>}
+                    </div>
+                  ) : (
+                    <div className="service-storefront-top">
+                      <span className="service-storefront-icon">{srv.icon || '✨'}</span>
+                      {srv.category && <span className="service-storefront-cat">{srv.category}</span>}
+                    </div>
+                  )}
+                  <div className="service-storefront-body">
+                    <div className="service-storefront-meta">
+                      <span>0{idx + 1}</span>
+                      {srv.image && srv.icon && <span className="service-inline-icon">{srv.icon}</span>}
+                    </div>
+                    <h3>{srv.title}</h3>
+                    {srv.arabicTitle && <p className="arabic-sub-front">{srv.arabicTitle}</p>}
+                    <p className="service-storefront-desc">{srv.description}</p>
+                    {srv.price && (
+                      <div className="service-storefront-footer">
+                        <span className="service-price-label">Starting from</span>
+                        <strong className="service-price-value">{srv.price}</strong>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
-        {/* CLIENT TESTIMONIALS (APPROVED REVIEWS) */}
-        {testimonials && testimonials.length > 0 && (
-          <section className="testimonials-section section-shell" id="testimonials">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">CLIENT LOVE · آراء عميلاتنا في عدن</p>
-                <h2>Words from our <em>cherished</em> brides.</h2>
-              </div>
+        {/* CLIENT TESTIMONIALS & CUSTOMER REVIEW SUBMISSION */}
+        <section className="testimonials-section section-shell" id="testimonials">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">CLIENT LOVE · آراء عملائنا</p>
+              <h2>Words from our <em>cherished</em> clients.</h2>
             </div>
+            <p className="section-intro">Authentic stories and reflections shared by couples, families, and hosts styled by Loren Event.</p>
+          </div>
+
+          {visibleTestimonials.length > 0 ? (
             <div className="testimonials-storefront-grid">
-              {testimonials.map(t => (
-                <div key={t.id} className="storefront-testimonial-card">
-                  <div className="stars-row">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        size={13}
-                        fill={i < (t.rating || 5) ? '#ff8da1' : 'none'}
-                        stroke={i < (t.rating || 5) ? '#ff8da1' : '#6b4b59'}
-                      />
-                    ))}
+              {visibleTestimonials.map(t => (
+                <article key={t.id} className="storefront-testimonial-card">
+                  <div className="testimonial-card-top">
+                    <div className="stars-row" aria-label={`Rated ${t.rating || 5} out of 5 stars`}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          size={14}
+                          fill={i < (t.rating || 5) ? '#E2C496' : 'none'}
+                          stroke={i < (t.rating || 5) ? '#E2C496' : '#a87d94'}
+                        />
+                      ))}
+                    </div>
+                    <Quote size={18} className="testimonial-quote-mark" />
                   </div>
                   <p className="testimonial-text">"{t.quote}"</p>
                   <div className="testimonial-author">
                     <strong>{t.clientName}</strong>
-                    <span>{t.occasion}</span>
+                    <span>{t.occasion}{t.date ? ` · ${t.date}` : ''}</span>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
-          </section>
-        )}
+          ) : (
+            <div className="testimonials-storefront-empty">
+              <Quote size={26} />
+              <p>Be the first to share your Loren Event celebration experience below.</p>
+            </div>
+          )}
+
+          {/* Share Your Experience / Leave a Review Form */}
+          <div className="review-submission-card">
+            <div className="review-submission-header">
+              <p className="eyebrow"><Sparkles size={13} /> SHARE YOUR EXPERIENCE · شاركنا تجربتك</p>
+              <h3>Leave a Review</h3>
+              <p>Did we style your wedding, engagement, birthday, or special celebration? Tell us about your experience.</p>
+            </div>
+
+            {reviewFeedback && (
+              <div className={`review-submit-alert ${reviewFeedback.type}`}>
+                <CheckCircle2 size={16} />
+                <span>{reviewFeedback.message}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleReviewSubmit} className="booking-form review-submission-form">
+              <div className="form-row-2">
+                <label>
+                  Your Name *
+                  <input
+                    required
+                    value={reviewForm.clientName}
+                    onChange={e => setReviewForm({ ...reviewForm, clientName: e.target.value })}
+                    placeholder="e.g. Fatima Al-Saadi"
+                    disabled={reviewSubmitting}
+                  />
+                </label>
+                <label>
+                  Event Type *
+                  <select
+                    value={reviewForm.occasion}
+                    onChange={e => setReviewForm({ ...reviewForm, occasion: e.target.value })}
+                    disabled={reviewSubmitting}
+                  >
+                    <option value="Wedding">Wedding</option>
+                    <option value="Engagement">Engagement</option>
+                    <option value="Marriage Contract">Marriage Contract</option>
+                    <option value="Birthday">Birthday</option>
+                    <option value="Banquet">Banquet</option>
+                    <option value="Private Celebration">Private Celebration</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="review-rating-field">
+                <span className="review-field-label">Star Rating *</span>
+                <div className="star-rating-picker" role="radiogroup" aria-label="Star rating">
+                  {[1, 2, 3, 4, 5].map(starValue => (
+                    <button
+                      key={starValue}
+                      type="button"
+                      className={`star-pick-btn ${reviewForm.rating >= starValue ? 'active' : ''}`}
+                      onClick={() => setReviewForm({ ...reviewForm, rating: starValue })}
+                      aria-label={`${starValue} ${starValue === 1 ? 'star' : 'stars'}`}
+                      aria-checked={reviewForm.rating === starValue}
+                      role="radio"
+                      disabled={reviewSubmitting}
+                    >
+                      <Star
+                        size={20}
+                        fill={reviewForm.rating >= starValue ? '#E2C496' : 'none'}
+                        stroke={reviewForm.rating >= starValue ? '#E2C496' : '#caa0b2'}
+                      />
+                    </button>
+                  ))}
+                  <span className="star-rating-caption">{reviewForm.rating} / 5 Stars</span>
+                </div>
+              </div>
+
+              <label>
+                Your Review / Message *
+                <textarea
+                  rows={4}
+                  required
+                  value={reviewForm.quote}
+                  onChange={e => setReviewForm({ ...reviewForm, quote: e.target.value })}
+                  placeholder="Share what you loved about the floral design, stage setup, lighting, and coordination..."
+                  disabled={reviewSubmitting}
+                />
+              </label>
+
+              <div className="review-submit-actions">
+                <button type="submit" className="button button-primary" disabled={reviewSubmitting}>
+                  {reviewSubmitting ? 'Submitting Review...' : 'Submit Review'} <ArrowUpRight size={16} />
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
 
         {/* CONTACT & CONSULTATION */}
         <section className="contact-section" id="contact">

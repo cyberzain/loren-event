@@ -12,8 +12,45 @@ import {
   deleteInquiry as storeDeleteInquiry,
   getShowcaseEvents as storeGetEvents,
   saveShowcaseEvent as storeSaveEvent,
-  deleteShowcaseEvent as storeDeleteEvent
+  deleteShowcaseEvent as storeDeleteEvent,
+  getServicesStorage as storeGetServices,
+  saveServiceStorage as storeSaveService,
+  deleteServiceStorage as storeDeleteService,
+  getTestimonialsStorage as storeGetTestimonials,
+  saveTestimonialStorage as storeSaveTestimonial,
+  deleteTestimonialStorage as storeDeleteTestimonial
 } from './storage';
+
+function fileToCompressedDataUrl(file, maxWidth = 1200, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== 'string') {
+        reject(new Error('Invalid file format.'));
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(result);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(result);
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 const TOKEN_KEY = 'loren_admin_token';
 const USER_KEY = 'loren_admin_user';
@@ -367,10 +404,13 @@ class LorenApiClient {
       const res = await fetch(`${config.apiBaseUrl}/services${all ? '?all=true' : ''}`, {
         headers: this.getHeaders()
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid services payload');
+      return data;
     } catch (err) {
-      return [];
+      return storeGetServices(all);
     }
   }
 
@@ -378,23 +418,33 @@ class LorenApiClient {
     const config = this.getConfig();
     const method = serviceItem.id ? 'PUT' : 'POST';
     const endpoint = serviceItem.id ? `${config.apiBaseUrl}/services/${serviceItem.id}` : `${config.apiBaseUrl}/services`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: this.getHeaders(),
-      body: JSON.stringify(serviceItem)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    try {
+      const res = await fetch(endpoint, {
+        method,
+        headers: this.getHeaders(),
+        body: JSON.stringify(serviceItem)
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      return storeSaveService(serviceItem);
+    }
   }
 
   async deleteService(id) {
     const config = this.getConfig();
-    const res = await fetch(`${config.apiBaseUrl}/services/${id}`, {
-      method: 'DELETE',
-      headers: this.getHeaders()
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    try {
+      const res = await fetch(`${config.apiBaseUrl}/services/${id}`, {
+        method: 'DELETE',
+        headers: this.getHeaders()
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      return storeDeleteService(id);
+    }
   }
 
   // --- Testimonials Management ---
@@ -404,10 +454,13 @@ class LorenApiClient {
       const res = await fetch(`${config.apiBaseUrl}/testimonials${all ? '?all=true' : ''}`, {
         headers: this.getHeaders()
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid testimonials payload');
+      return data;
     } catch (err) {
-      return [];
+      return storeGetTestimonials(all);
     }
   }
 
@@ -415,23 +468,33 @@ class LorenApiClient {
     const config = this.getConfig();
     const method = testimonialItem.id ? 'PUT' : 'POST';
     const endpoint = testimonialItem.id ? `${config.apiBaseUrl}/testimonials/${testimonialItem.id}` : `${config.apiBaseUrl}/testimonials`;
-    const res = await fetch(endpoint, {
-      method,
-      headers: this.getHeaders(),
-      body: JSON.stringify(testimonialItem)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    try {
+      const res = await fetch(endpoint, {
+        method,
+        headers: this.getHeaders(),
+        body: JSON.stringify(testimonialItem)
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      return storeSaveTestimonial(testimonialItem);
+    }
   }
 
   async deleteTestimonial(id) {
     const config = this.getConfig();
-    const res = await fetch(`${config.apiBaseUrl}/testimonials/${id}`, {
-      method: 'DELETE',
-      headers: this.getHeaders()
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
+    try {
+      const res = await fetch(`${config.apiBaseUrl}/testimonials/${id}`, {
+        method: 'DELETE',
+        headers: this.getHeaders()
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      return storeDeleteTestimonial(id);
+    }
   }
 
   // --- Homepage Content CMS ---
@@ -514,14 +577,27 @@ class LorenApiClient {
     const headers = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    const res = await fetch(`${config.apiBaseUrl}/upload`, {
-      method: 'POST',
-      headers,
-      body: formData
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to upload image');
-    return data;
+    try {
+      const res = await fetch(`${config.apiBaseUrl}/upload`, {
+        method: 'POST',
+        headers,
+        body: formData
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        throw new Error('Upload API unavailable');
+      }
+      const data = await res.json();
+      if (!data?.url) throw new Error('Invalid upload response');
+      return data;
+    } catch (err) {
+      const dataUrl = await fileToCompressedDataUrl(file);
+      return {
+        success: true,
+        url: dataUrl,
+        filename: file.name
+      };
+    }
   }
 }
 

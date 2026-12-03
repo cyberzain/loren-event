@@ -23,12 +23,23 @@ export default function ServicesManager({ onRefresh }) {
   const [uploading, setUploading] = useState(false);
   const [notification, setNotification] = useState(null);
 
+  const SERVICE_CATEGORIES = [
+    'Weddings',
+    'Engagements',
+    'Contracts',
+    'Celebrations',
+    'Floral & Decor',
+    'Lighting & Stages',
+    'Full Event Design'
+  ];
+
   const [formData, setFormData] = useState({
     title: '',
     arabicTitle: '',
+    category: 'Weddings',
     icon: '✨',
     description: '',
-    price: 'Custom Package',
+    price: '',
     image: '',
     published: true,
     order: 1
@@ -60,9 +71,10 @@ export default function ServicesManager({ onRefresh }) {
     setFormData({
       title: '',
       arabicTitle: '',
+      category: 'Weddings',
       icon: '✨',
       description: '',
-      price: 'Custom Styling',
+      price: '',
       image: '',
       published: true,
       order: services.length + 1
@@ -75,9 +87,10 @@ export default function ServicesManager({ onRefresh }) {
     setFormData({
       title: srv.title || '',
       arabicTitle: srv.arabicTitle || '',
+      category: srv.category || 'Weddings',
       icon: srv.icon || '✨',
       description: srv.description || '',
-      price: srv.price || 'Custom Styling',
+      price: srv.price || '',
       image: srv.image || '',
       published: srv.published !== false,
       order: srv.order || 1
@@ -152,12 +165,12 @@ export default function ServicesManager({ onRefresh }) {
       )}
 
       {/* Panel Header */}
-      <div className="panel-header">
+      <div className="panel-header services-panel-header">
         <div>
           <h3>Services & Design Offerings</h3>
           <p>Manage the signature styling packages shown on the public website</p>
         </div>
-        <button className="button button-primary" onClick={openCreateModal}>
+        <button type="button" className="button button-primary add-service-btn" onClick={openCreateModal}>
           <Plus size={16} />
           <span>Add New Service</span>
         </button>
@@ -174,19 +187,19 @@ export default function ServicesManager({ onRefresh }) {
           <Sparkles size={36} />
           <h4>No services configured</h4>
           <p>Add your first bespoke event styling service to display on the storefront.</p>
-          <button className="button button-primary" onClick={openCreateModal}>
-            <Plus size={15} /> Add Service
-          </button>
         </div>
       ) : (
         <div className="services-admin-grid">
           {services.map(srv => (
-            <div key={srv.id} className={`service-admin-card ${!srv.published ? 'unpublished' : ''}`}>
+            <div key={srv.id} className={`service-admin-card ${srv.published === false ? 'unpublished' : ''}`}>
               <div className="service-card-top">
-                <div className="service-icon-badge">{srv.icon || '✨'}</div>
+                <div className="service-card-badges">
+                  <span className="service-icon-badge">{srv.icon || '✨'}</span>
+                  {srv.category && <span className="service-cat-pill">{srv.category}</span>}
+                </div>
                 <div className="service-status-pill">
-                  <span className={`status-dot ${srv.published ? 'active' : 'inactive'}`} />
-                  <span>{srv.published ? 'Published' : 'Hidden'}</span>
+                  <span className={`status-dot ${srv.published !== false ? 'active' : 'inactive'}`} />
+                  <span>{srv.published !== false ? 'Active' : 'Inactive'}</span>
                 </div>
               </div>
 
@@ -200,21 +213,25 @@ export default function ServicesManager({ onRefresh }) {
                 <h4>{srv.title}</h4>
                 {srv.arabicTitle && <p className="arabic-sub">{srv.arabicTitle}</p>}
                 <p className="service-desc">{srv.description}</p>
-                <div className="service-price-tag">
-                  <span>Price / Package:</span>
-                  <strong>{srv.price || 'Custom Styling'}</strong>
-                </div>
+                {srv.price && (
+                  <div className="service-price-tag">
+                    <span>Starting Price:</span>
+                    <strong>{srv.price}</strong>
+                  </div>
+                )}
               </div>
 
               <div className="service-card-actions">
                 <button
+                  type="button"
                   className="icon-action-btn"
                   onClick={() => togglePublish(srv)}
-                  title={srv.published ? 'Hide from public site' : 'Publish to website'}
+                  title={srv.published !== false ? 'Set Inactive (hide from storefront)' : 'Set Active (display on storefront)'}
                 >
-                  {srv.published ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {srv.published !== false ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
                 <button
+                  type="button"
                   className="icon-action-btn edit"
                   onClick={() => openEditModal(srv)}
                   title="Edit service details"
@@ -222,6 +239,7 @@ export default function ServicesManager({ onRefresh }) {
                   <Edit2 size={16} />
                 </button>
                 <button
+                  type="button"
                   className="icon-action-btn delete"
                   onClick={() => setDeleteConfirmId(srv.id)}
                   title="Delete service"
@@ -238,14 +256,14 @@ export default function ServicesManager({ onRefresh }) {
       {showModal && (
         <div className="modal-backdrop" role="presentation" onMouseDown={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="booking-modal admin-form-modal" role="dialog" aria-modal="true">
-            <button className="modal-close" onClick={() => setShowModal(false)}><X size={18} /></button>
+            <button type="button" className="modal-close" onClick={() => setShowModal(false)}><X size={18} /></button>
             <p className="eyebrow">SERVICES CATALOG · إدارة الخدمات</p>
-            <h2>{editingService ? 'Edit Signature Service' : 'Add New Service Offering'}</h2>
+            <h2>{editingService ? 'Edit Signature Service' : 'Add New Service'}</h2>
 
             <form onSubmit={handleSubmit} className="booking-form admin-modal-form">
               <div className="form-row-2">
                 <label>
-                  Service Title (English)
+                  Service Name *
                   <input
                     required
                     value={formData.title}
@@ -254,16 +272,48 @@ export default function ServicesManager({ onRefresh }) {
                   />
                 </label>
                 <label>
-                  Arabic Subtitle (العنوان بالعربي)
+                  Service Category *
+                  <select
+                    value={formData.category}
+                    onChange={e => setFormData({ ...formData, category: e.target.value })}
+                  >
+                    {SERVICE_CATEGORIES.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="form-row-2">
+                <label>
+                  Starting Price (Optional)
+                  <input
+                    value={formData.price}
+                    onChange={e => setFormData({ ...formData, price: e.target.value })}
+                    placeholder="e.g. From $800 (leave blank if custom)"
+                  />
+                </label>
+                <label>
+                  Status *
+                  <select
+                    value={formData.published ? 'active' : 'inactive'}
+                    onChange={e => setFormData({ ...formData, published: e.target.value === 'active' })}
+                  >
+                    <option value="active">Active (Visible on Storefront)</option>
+                    <option value="inactive">Inactive (Hidden from Storefront)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="form-row-2">
+                <label>
+                  Arabic Subtitle (Optional)
                   <input
                     value={formData.arabicTitle}
                     onChange={e => setFormData({ ...formData, arabicTitle: e.target.value })}
                     placeholder="e.g. كوشات أعراس ومسارح خاصة"
                   />
                 </label>
-              </div>
-
-              <div className="form-row-2">
                 <label>
                   Symbol / Icon
                   <select
@@ -278,36 +328,28 @@ export default function ServicesManager({ onRefresh }) {
                     <option value="🕯️">🕯️ Candlelight Ambiance</option>
                   </select>
                 </label>
-                <label>
-                  Pricing Label
-                  <input
-                    value={formData.price}
-                    onChange={e => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="e.g. Bespoke Package / From $800"
-                  />
-                </label>
               </div>
 
               <label>
-                Service Description
+                Service Description *
                 <textarea
                   rows={3}
                   required
                   value={formData.description}
                   onChange={e => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Detail what is included in this styling offering..."
+                  placeholder="Describe what is included in this styling service..."
                 />
               </label>
 
               {/* Image Input + Upload */}
               <div className="image-input-section">
-                <label>Service Image URL</label>
+                <label>Service Image (Upload or URL)</label>
                 <div className="image-url-upload-row">
                   <input
-                    type="url"
+                    type="text"
                     value={formData.image}
                     onChange={e => setFormData({ ...formData, image: e.target.value })}
-                    placeholder="https://images.unsplash.com/... or upload"
+                    placeholder="Paste image URL or click Upload"
                   />
                   <label className="upload-btn-label">
                     <Upload size={14} />
@@ -322,19 +364,8 @@ export default function ServicesManager({ onRefresh }) {
                 )}
               </div>
 
-              <div className="publish-toggle-row">
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={formData.published}
-                    onChange={e => setFormData({ ...formData, published: e.target.checked })}
-                  />
-                  <span>Publish publicly on website storefront</span>
-                </label>
-              </div>
-
-              <button type="submit" className="button button-primary button-full">
-                {editingService ? 'Save Changes' : 'Create Service'}
+              <button type="submit" className="button button-primary button-full" disabled={uploading}>
+                {editingService ? 'Save Service Changes' : 'Save New Service'}
               </button>
             </form>
           </div>

@@ -127,11 +127,11 @@ async function seedMongoIfEmpty() {
       await ShowcaseModel.insertMany(initialEvents);
     }
     const serviceCount = await ServiceModel.countDocuments();
-    if (serviceCount === 0) {
+    if (serviceCount === 0 && initialServices.length > 0) {
       await ServiceModel.insertMany(initialServices);
     }
     const testimonialCount = await TestimonialModel.countDocuments();
-    if (testimonialCount === 0) {
+    if (testimonialCount === 0 && initialTestimonials.length > 0) {
       await TestimonialModel.insertMany(initialTestimonials);
     }
     const contentCount = await SiteContentModel.countDocuments();
@@ -402,9 +402,10 @@ export async function addService(data) {
     id: data.id || `srv-${Date.now()}`,
     title: data.title || 'New Signature Service',
     arabicTitle: data.arabicTitle || '',
+    category: (data.category || 'Full Event Design').trim(),
     icon: data.icon || '✨',
     description: data.description || '',
-    price: data.price || 'Custom Styling',
+    price: data.price !== undefined ? String(data.price).trim() : '',
     image: data.image || '',
     published: data.published !== false,
     order: Number(data.order) || database.services.length + 1

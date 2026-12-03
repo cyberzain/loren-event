@@ -3,6 +3,8 @@ import { events as defaultEvents } from '../data/events';
 const STORAGE_KEYS = {
   INQUIRIES: 'loren_inquiries',
   EVENTS: 'loren_events',
+  SERVICES: 'loren_services',
+  TESTIMONIALS: 'loren_testimonials',
   CONFIG: 'loren_backend_config',
 };
 
@@ -161,6 +163,114 @@ export function deleteShowcaseEvent(id) {
   const updated = current.filter(e => e.id !== id);
   localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(updated));
   return updated;
+}
+
+export function getServicesStorage(all = false) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SERVICES);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : [];
+    const filtered = all ? list : list.filter(s => s.published !== false && s.status !== 'inactive');
+    return [...filtered].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  } catch (err) {
+    return [];
+  }
+}
+
+export function saveServiceStorage(serviceItem) {
+  const current = getServicesStorage(true);
+  const now = new Date().toISOString();
+  const normalized = {
+    title: (serviceItem.title || '').trim() || 'Untitled Service',
+    arabicTitle: (serviceItem.arabicTitle || '').trim(),
+    category: (serviceItem.category || 'Full Event Design').trim(),
+    icon: serviceItem.icon || '✨',
+    description: (serviceItem.description || '').trim(),
+    price: serviceItem.price !== undefined ? String(serviceItem.price).trim() : '',
+    image: (serviceItem.image || '').trim(),
+    published: serviceItem.published !== false,
+    order: Number(serviceItem.order) || current.length + 1
+  };
+
+  let saved;
+  let updated;
+  if (serviceItem.id) {
+    const existing = current.find(s => String(s.id) === String(serviceItem.id));
+    if (existing) {
+      saved = { ...existing, ...normalized, id: existing.id, updatedAt: now };
+      updated = current.map(s => (String(s.id) === String(serviceItem.id) ? saved : s));
+    } else {
+      saved = { ...normalized, id: serviceItem.id, createdAt: now, updatedAt: now };
+      updated = [...current, saved];
+    }
+  } else {
+    saved = { ...normalized, id: `srv-${Date.now()}`, createdAt: now, updatedAt: now };
+    updated = [...current, saved];
+  }
+
+  localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(updated));
+  return { success: true, service: saved };
+}
+
+export function deleteServiceStorage(id) {
+  const current = getServicesStorage(true);
+  const updated = current.filter(s => String(s.id) !== String(id));
+  localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(updated));
+  return { success: true };
+}
+
+export function getTestimonialsStorage(all = false) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.TESTIMONIALS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : [];
+    const filtered = all ? list : list.filter(t => t.approved !== false);
+    return [...filtered].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  } catch (err) {
+    return [];
+  }
+}
+
+export function saveTestimonialStorage(testimonialItem) {
+  const current = getTestimonialsStorage(true);
+  const now = new Date().toISOString();
+  const normalized = {
+    clientName: (testimonialItem.clientName || '').trim() || 'Valued Guest',
+    occasion: (testimonialItem.occasion || 'Wedding').trim(),
+    quote: (testimonialItem.quote || '').trim(),
+    rating: Math.min(5, Math.max(1, Number(testimonialItem.rating) || 5)),
+    location: (testimonialItem.location || 'Aden, Yemen').trim(),
+    date: (testimonialItem.date || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })).trim(),
+    approved: testimonialItem.approved !== false
+  };
+
+  let saved;
+  let updated;
+  if (testimonialItem.id) {
+    const existing = current.find(t => String(t.id) === String(testimonialItem.id));
+    if (existing) {
+      saved = { ...existing, ...normalized, id: existing.id };
+      updated = current.map(t => (String(t.id) === String(testimonialItem.id) ? saved : t));
+    } else {
+      saved = { ...normalized, id: testimonialItem.id, createdAt: testimonialItem.createdAt || now };
+      updated = [saved, ...current];
+    }
+  } else {
+    saved = { ...normalized, id: `test-${Date.now()}`, createdAt: now };
+    updated = [saved, ...current];
+  }
+
+  localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(updated));
+  return { success: true, testimonial: saved };
+}
+
+export function deleteTestimonialStorage(id) {
+  const current = getTestimonialsStorage(true);
+  const updated = current.filter(t => String(t.id) !== String(id));
+  localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(updated));
+  return { success: true };
 }
 
 export function getBackendConfig() {

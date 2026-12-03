@@ -23,6 +23,7 @@ import { apiClient } from '../../services/apiClient';
 export default function AdminOverview({
   inquiries,
   showcases,
+  services = [],
   backendConfig,
   onNavigate
 }) {
@@ -162,7 +163,7 @@ export default function AdminOverview({
             <div className="kpi-icon-wrap"><Sparkles size={18} /></div>
           </div>
           <div className="kpi-value-row">
-            <span className="kpi-number">{stats?.totalServices || 3}</span>
+            <span className="kpi-number">{stats?.totalServices ?? services.length}</span>
             <span className="kpi-badge neutral">Active</span>
           </div>
           <p className="kpi-subtext">Bespoke packages published</p>
