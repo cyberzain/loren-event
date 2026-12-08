@@ -14,9 +14,6 @@ dist-ssr
 .env.test.local
 .env.production.local
 
-# Server data
-server/data/store.json
-
 # Logs
 npm-debug.log*
 yarn-debug.log*
