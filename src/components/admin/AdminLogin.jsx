@@ -89,14 +89,7 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
     setForgotStatus(null);
     setForgotLoading(true);
     try {
-      const config = apiClient.getConfig();
-      const res = await fetch(`${config.apiBaseUrl}/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: resetToken, newPassword })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Reset failed');
+      await apiClient.resetPassword(resetToken, newPassword);
       setForgotStatus({ success: true, message: 'Password reset successfully! You can now log in.' });
       setTimeout(() => {
         setShowForgotModal(false);

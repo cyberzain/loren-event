@@ -5,6 +5,9 @@ const STORAGE_KEYS = {
   EVENTS: 'loren_events',
   SERVICES: 'loren_services',
   TESTIMONIALS: 'loren_testimonials',
+  SITE_CONTENT: 'loren_site_content',
+  SETTINGS: 'loren_studio_settings',
+  ADMIN_PROFILE: 'loren_admin_profile',
   CONFIG: 'loren_backend_config',
 };
 
@@ -59,6 +62,47 @@ const INITIAL_INQUIRIES = [
   }
 ];
 
+export const INITIAL_SITE_CONTENT = {
+  key: 'homepage',
+  heroEyebrow: 'YEMEN · KHORMAKSAR',
+  heroTitle: 'Moments that inspire forever',
+  heroDescription: 'Bespoke styling and design for weddings, engagements, marriage contracts, and private celebrations in Aden, Lovingly imagined and crafted by Sarah.',
+  heroImage: '/hero-bouquet.jpg',
+  heroCtaText: 'View showcases',
+  heroTagline: 'زفاف · خطوبة · عقد قران · حفلات خاصة',
+  aboutEyebrow: 'ABOUT LOREN EVENT · @SAR.H_KH',
+  aboutTitle: 'Crafted with heart. Styled for your cherished moments.',
+  aboutDescription: 'Founded by Sarah in Khormaksar, Yemen, Loren Event (Loren _event ✨🦋) brings bespoke artistry to every celebration. Whether you are planning a dream wedding, an intimate engagement ring ceremony, or a lavish banquet, we take pride in every delicate flower, candle, and mirror detail.',
+  aboutImage: '/about-stage.jpg',
+  aboutNumber: '32+',
+  aboutNumberLabel: '— BESPOKE SETUPS IN ADEN & KHORMAKSAR',
+  contactEyebrow: 'READY TO CELEBRATE? · تواصل معنا',
+  contactTitle: "Let's design your dream event.",
+  contactDescription: 'Planning a wedding, engagement, or special celebration in Yemen? Message us directly on Instagram or send an inquiry to discuss dates and bespoke styling packages.'
+};
+
+export const INITIAL_SETTINGS = {
+  key: 'studio_settings',
+  brandName: 'Loren Event (Loren _event ✨🦋)',
+  officialTagline: 'FOR EVENT DESIGN',
+  founder: 'Sarah (@sar.h_kh)',
+  studioLocation: 'Yemen - Khormaksar, Aden',
+  contactPhone: '+967 771 234 567',
+  contactEmail: 'hello@lorenevent.com',
+  instagramUrl: 'https://www.instagram.com/loren_event/',
+  facebookUrl: 'https://www.facebook.com',
+  linkedinUrl: 'https://www.linkedin.com',
+  servicesOffered: 'زفاف · خطوبة · عقد قران · حفلات خاصة',
+  notificationEmail: 'admin@lorenevent.com'
+};
+
+const INITIAL_ADMIN_PROFILE = {
+  id: 'admin-1',
+  email: 'admin@lorenevent.com',
+  name: 'Sarah (سارة)',
+  role: 'superadmin'
+};
+
 export function getInquiries() {
   try {
     const data = localStorage.getItem(STORAGE_KEYS.INQUIRIES);
@@ -77,6 +121,7 @@ export function saveInquiry(inquiryData) {
   const newInquiry = {
     id: 'inq-' + Date.now(),
     name: inquiryData.name || 'Anonymous Client',
+    email: inquiryData.email || '',
     phone: inquiryData.phone || '',
     occasion: inquiryData.occasion || 'WEDDINGS',
     date: inquiryData.date || 'TBD',
@@ -84,7 +129,8 @@ export function saveInquiry(inquiryData) {
     notes: inquiryData.notes || '',
     status: 'new',
     createdAt: new Date().toISOString(),
-    quote: 'Pending Review'
+    quote: inquiryData.quote || 'Pending Review',
+    internalNotes: inquiryData.internalNotes || ''
   };
   const updated = [newInquiry, ...current];
   localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(updated));
@@ -95,21 +141,28 @@ export function updateInquiryStatus(id, newStatus) {
   const current = getInquiries();
   const updated = current.map(item => item.id === id ? { ...item, status: newStatus } : item);
   localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(updated));
-  return updated;
+  return { success: true, updatedId: id, newStatus, inquiries: updated };
 }
 
 export function updateInquiryQuote(id, quote) {
   const current = getInquiries();
   const updated = current.map(item => item.id === id ? { ...item, quote } : item);
   localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(updated));
-  return updated;
+  return { success: true, updatedId: id, quote, inquiries: updated };
+}
+
+export function updateInquiryNotes(id, internalNotes) {
+  const current = getInquiries();
+  const updated = current.map(item => item.id === id ? { ...item, internalNotes } : item);
+  localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(updated));
+  return { success: true, updatedId: id, internalNotes, inquiries: updated };
 }
 
 export function deleteInquiry(id) {
   const current = getInquiries();
   const updated = current.filter(item => item.id !== id);
   localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(updated));
-  return updated;
+  return { success: true, id, inquiries: updated };
 }
 
 export function getShowcaseEvents() {
@@ -120,9 +173,13 @@ export function getShowcaseEvents() {
       return defaultEvents;
     }
     const parsed = JSON.parse(data);
-    // If cached events contain old unsplash placeholders or mismatch count, sync with real artwork
+    if (!Array.isArray(parsed)) {
+      localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(defaultEvents));
+      return defaultEvents;
+    }
+    // If cached events contain old unsplash placeholders, sync with real artwork
     const hasOldPlaceholders = parsed.some(item => (item.coverImage || item.image || '').includes('unsplash.com'));
-    if (hasOldPlaceholders || parsed.length !== defaultEvents.length) {
+    if (hasOldPlaceholders) {
       localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(defaultEvents));
       return defaultEvents;
     }
@@ -273,25 +330,89 @@ export function deleteTestimonialStorage(id) {
   return { success: true };
 }
 
-export function getBackendConfig() {
-  const isLocalhost = typeof window !== 'undefined' && (
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.startsWith('192.168.') ||
-    window.location.hostname.startsWith('10.') ||
-    window.location.hostname.startsWith('172.') ||
-    window.location.hostname.endsWith('.local')
-  );
-  const isProduction = typeof window !== 'undefined' && !isLocalhost;
-  const autoBaseUrl = (typeof window !== 'undefined' && window.location.origin)
-    ? `${window.location.origin}/api/v1`
-    : 'http://localhost:5000/api/v1';
+export function getSiteContentStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SITE_CONTENT);
+    if (!raw) return { ...INITIAL_SITE_CONTENT };
+    return { ...INITIAL_SITE_CONTENT, ...JSON.parse(raw) };
+  } catch (err) {
+    return { ...INITIAL_SITE_CONTENT };
+  }
+}
 
+export function saveSiteContentStorage(content) {
+  const merged = { ...getSiteContentStorage(), ...content, key: 'homepage' };
+  localStorage.setItem(STORAGE_KEYS.SITE_CONTENT, JSON.stringify(merged));
+  return { success: true, message: 'Homepage content updated successfully', content: merged };
+}
+
+export function resetSiteContentStorage() {
+  const reset = { ...INITIAL_SITE_CONTENT };
+  localStorage.setItem(STORAGE_KEYS.SITE_CONTENT, JSON.stringify(reset));
+  return { success: true, message: 'Homepage content restored to defaults', content: reset };
+}
+
+export function getSettingsStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    if (!raw) return { ...INITIAL_SETTINGS };
+    return { ...INITIAL_SETTINGS, ...JSON.parse(raw) };
+  } catch (err) {
+    return { ...INITIAL_SETTINGS };
+  }
+}
+
+export function saveSettingsStorage(settings) {
+  const merged = { ...getSettingsStorage(), ...settings, key: 'studio_settings' };
+  localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
+  return { success: true, message: 'Studio settings updated successfully', settings: merged };
+}
+
+export function getAdminProfileStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_PROFILE);
+    if (!raw) return { ...INITIAL_ADMIN_PROFILE };
+    return { ...INITIAL_ADMIN_PROFILE, ...JSON.parse(raw) };
+  } catch {
+    return { ...INITIAL_ADMIN_PROFILE };
+  }
+}
+
+export function saveAdminProfileStorage(profileData) {
+  const merged = { ...getAdminProfileStorage(), ...profileData };
+  localStorage.setItem(STORAGE_KEYS.ADMIN_PROFILE, JSON.stringify(merged));
+  return { success: true, user: merged };
+}
+
+export function getDashboardStatsStorage() {
+  const inquiries = getInquiries();
+  const services = getServicesStorage(false);
+  const confirmed = inquiries.filter(i => (i.status || '').toLowerCase() === 'confirmed');
+  const completed = inquiries.filter(i => (i.status || '').toLowerCase() === 'completed');
+  const pending = inquiries.filter(i => ['new', 'contacted'].includes((i.status || '').toLowerCase()));
+
+  const revenueSum = [...confirmed, ...completed].reduce((sum, item) => {
+    const num = Number(String(item.quote || '').replace(/[^0-9.]/g, ''));
+    return sum + (Number.isFinite(num) ? num : 0);
+  }, 0);
+
+  return {
+    totalBookings: confirmed.length + completed.length,
+    pendingBookings: pending.length,
+    confirmedBookings: confirmed.length,
+    completedEvents: completed.length,
+    totalServices: services.length,
+    estimatedRevenue: `$${revenueSum.toLocaleString()}`
+  };
+}
+
+export function getBackendConfig() {
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL;
+  const envMode = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_MODE;
 
   const defaultConfig = {
-    apiBaseUrl: envUrl || autoBaseUrl,
-    mode: isProduction ? 'live' : 'mock',
+    apiBaseUrl: envUrl || 'http://localhost:5000/api/v1',
+    mode: envMode || (envUrl ? 'live' : 'mock'),
     apiKey: 'loren_live_sec_99a8b1c2',
     enableWebhooks: false,
     webhookUrl: 'https://api.lorenevent.com/webhooks/inquiries',
@@ -318,6 +439,10 @@ export function exportDatabaseJson() {
     designer: '@sar.h_kh',
     inquiries: getInquiries(),
     showcases: getShowcaseEvents(),
+    services: getServicesStorage(true),
+    testimonials: getTestimonialsStorage(true),
+    siteContent: getSiteContentStorage(),
+    settings: getSettingsStorage(),
     config: getBackendConfig()
   }, null, 2);
 }
@@ -327,6 +452,10 @@ export function importDatabaseJson(jsonString) {
     const parsed = JSON.parse(jsonString);
     if (parsed.inquiries) localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(parsed.inquiries));
     if (parsed.showcases) localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(parsed.showcases));
+    if (parsed.services) localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(parsed.services));
+    if (parsed.testimonials) localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(parsed.testimonials));
+    if (parsed.siteContent) localStorage.setItem(STORAGE_KEYS.SITE_CONTENT, JSON.stringify(parsed.siteContent));
+    if (parsed.settings) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(parsed.settings));
     if (parsed.config) localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(parsed.config));
     return { success: true, message: 'Database imported successfully!' };
   } catch (err) {
