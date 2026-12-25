@@ -127,7 +127,6 @@ class LorenApiClient {
   async login(email, password) {
     const config = this.getConfig();
     const cleanEmail = (email || '').trim().toLowerCase();
-    const isStandardAdmin = cleanEmail === 'admin@lorenevent.com' && (password === 'admin123' || password === 'LorenEvent@2026!');
 
     if (!this.isLiveMode()) {
       return this._mockLogin(cleanEmail, password);
@@ -206,22 +205,7 @@ class LorenApiClient {
   }
 
   async changePassword(currentPassword, newPassword) {
-    if (!this.isLiveMode()) {
-      let storedPassword = null;
-      try {
-        storedPassword = localStorage.getItem(PASSWORD_KEY);
-      } catch {}
-      const matches = storedPassword
-        ? currentPassword === storedPassword
-        : (currentPassword === 'admin123' || currentPassword === 'LorenEvent@2026!');
-      if (!matches) {
-        throw new Error('Current password is incorrect.');
-      }
-      try {
-        localStorage.setItem(PASSWORD_KEY, newPassword);
-      } catch {}
-      return { success: true, message: 'Password updated locally.' };
-    }
+  
 
     const config = this.getConfig();
     const res = await fetch(`${config.apiBaseUrl}/auth/change-password`, {
