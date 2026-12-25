@@ -257,7 +257,7 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
                     required
                     value={forgotEmail}
                     onChange={e => setForgotEmail(e.target.value)}
-                    placeholder="admin@lorenevent.com"
+                    placeholder="xx@xx.com"
                   />
                 </label>
                 <button type="submit" className="button button-primary button-full" disabled={forgotLoading}>
