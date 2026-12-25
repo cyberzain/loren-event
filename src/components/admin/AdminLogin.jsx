@@ -56,7 +56,11 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
     }
   }
 
- 
+ function fillDemo() {
+    setEmail('admin@lorenevent.com');
+    setPassword('admin123');
+    setError(null);
+  }
 
   async function handleForgotPasswordSubmit(e) {
     e.preventDefault();
