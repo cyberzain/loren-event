@@ -127,10 +127,13 @@ class LorenApiClient {
 async login(email, password) {
     const config = this.getConfig();
     const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanPassword = (password || '').trim();
 
+    const blockedEmails = ['admin@lorenevent.com']; //[span_1](start_span)[span_1](end_span)
     const blockedPasswords = ['admin123', 'LorenEvent@2026!'];
-    if (blockedPasswords.includes(password)) {
-      throw new Error('This password is not allowed.');
+
+    if (blockedEmails.includes(cleanEmail) || blockedPasswords.includes(cleanPassword)) {
+      throw new Error('This email or password is not allowed.');
     }
 
     if (!this.isLiveMode()) {
@@ -140,7 +143,7 @@ async login(email, password) {
     const res = await fetch(`${config.apiBaseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: cleanEmail, password })
+      body: JSON.stringify({ email: cleanEmail, password: cleanPassword })
     });
 
     let data = {};
