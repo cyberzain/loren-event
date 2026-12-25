@@ -124,27 +124,40 @@ class LorenApiClient {
  
 
   // --- Authentication ---
-  async login(email, password) {
+async login(email, password) {
     const config = this.getConfig();
     const cleanEmail = (email || '').trim().toLowerCase();
 
-    if (!this.isLiveMode()) {
-      return this._mockLogin(cleanEmail, password);
+    const blockedPasswords = ['admin123', 'LorenEvent@2026!'];
+    if (blockedPasswords.includes(password)) {
+      throw new Error('This password is not allowed.');
     }
 
-    try {
-      const res = await fetch(`${config.apiBaseUrl}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, password })
-      });
+    if (!this.isLiveMode()) {
+      throw new Error('Live backend mode is required for login.');
+    }
 
-      if (res.ok) {
-        const data = await res.json();
-        this.setToken(data.token);
-        this.setCurrentUser(data.user);
-        return data;
-      }
+    const res = await fetch(`${config.apiBaseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, password })
+    });
+
+    let data = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = {};
+    }
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Authentication failed. Please verify credentials.');
+    }
+
+    this.setToken(data.token);
+    this.setCurrentUser(data.user);
+    return data;
+  }
 
       let errorData = {};
       try {
