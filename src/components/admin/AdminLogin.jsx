@@ -57,8 +57,8 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
   }
 
   function fillDemo() {
-    setEmail('admin@lorenevent.com');
-    setPassword('admin123');
+    setEmail('');
+    setPassword('');
     setError(null);
   }
 
@@ -223,13 +223,7 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
           </button>
         </form>
 
-        {/* Quick Demo Helper Pill */}
-        <div className="login-demo-helper">
-          <button type="button" onClick={fillDemo} className="demo-credentials-pill">
-            <Shield size={13} />
-            <span></span>
-          </button>
-        </div>
+    
 
         {/* Security Notice Footer */}
         <div className="login-security-notice">
