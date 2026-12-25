@@ -411,7 +411,7 @@ export function getBackendConfig() {
   const envMode = typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_MODE;
 
   const defaultConfig = {
-    apiBaseUrl: envUrl || 'lorenevent-production.up.railway.app',
+    apiBaseUrl: envUrl || 'https://lorenevent-production.up.railway.app/api',
     mode: envMode || 'live',
     apiKey: 'loren_live_sec_99a8b1c2',
     enableWebhooks: false,
