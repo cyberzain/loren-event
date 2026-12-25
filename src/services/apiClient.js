@@ -121,29 +121,7 @@ class LorenApiClient {
     return headers;
   }
 
-  _mockLogin(email, password) {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const profile = storeGetAdminProfile();
-    let storedPassword = null;
-    try {
-      storedPassword = localStorage.getItem(PASSWORD_KEY);
-    } catch {}
-
-    const validEmail = cleanEmail === 'admin@lorenevent.com' || cleanEmail === (profile.email || '').toLowerCase();
-    const validPassword = storedPassword
-      ? password === storedPassword
-      : (password === 'admin123' || password === 'LorenEvent@2026!');
-
-    if (!validEmail || !validPassword) {
-      throw new Error('Invalid administrator email or password.');
-    }
-
-    const user = { ...profile, email: cleanEmail };
-    const token = 'mock_jwt_token_' + Date.now();
-    this.setToken(token);
-    this.setCurrentUser(user);
-    return { success: true, token, user };
-  }
+ 
 
   // --- Authentication ---
   async login(email, password) {
