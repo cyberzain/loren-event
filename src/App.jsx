@@ -637,9 +637,9 @@ export default function App() {
         </a>
         <div className="footer-center">
           <div className="footer-center-content">
-            <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR · BY @SAR.H_KH</span>
+            <span className="footer-copy">© 2026 LOREN EVENT DESIGN (LOREN_EVENT ✨🦋) · YEMEN, KHORMAKSAR</span>
             <span className="footer-credits">
-              Designed & Developed by <a href="https://instagram.com/cyber_zain_" target="_blank" rel="noopener noreferrer" className="dev-credit-link">cyber_zain_</a>
+   Designed & Developed by <a href="https://instagram.com/cyber_zain_" target="_blank" rel="noopener noreferrer" className="dev-credit-link">cyber_zain_</a> &amp; <a href="https://instagram.com/sa_.dev" target="_blank" rel="noopener noreferrer" className="dev-credit-link">sa_.dev</a>
             </span>
           </div>
           <button
