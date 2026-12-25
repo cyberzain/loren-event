@@ -227,7 +227,7 @@ export default function AdminLogin({ onLoginSuccess, onReturnHome }) {
         <div className="login-demo-helper">
           <button type="button" onClick={fillDemo} className="demo-credentials-pill">
             <Shield size={13} />
-            <span>Use Default Credentials (admin@lorenevent.com / admin123)</span>
+            <span></span>
           </button>
         </div>
 
