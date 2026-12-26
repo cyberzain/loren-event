@@ -61,7 +61,7 @@ export default function BookingModal({ event, onClose }) {
         phone: form.phone,
         occasion: form.occasion,
         date: form.date,
-        location: form.location || event?.place ,
+        location: form.location || '' ,
         notes: `${form.notes ? form.notes + ' · ' : ''}Showcase: ${event.title}`
       });
       setSubmitted(true);
