@@ -11,7 +11,7 @@ export default function BookingModal({ event, onClose }) {
     phone: '',
     occasion: event?.category || 'WEDDINGS',
     date: '',
-    location: event?.place || null ,
+    location: event?.place || '' ,
     notes: ''
   });
 
@@ -22,7 +22,6 @@ export default function BookingModal({ event, onClose }) {
       setForm(prev => ({
         ...prev,
         occasion: event.category || prev.occasion || 'WEDDINGS',
-        location: prev.location || event.place || ''
       }));
     }
   }, [event]);
