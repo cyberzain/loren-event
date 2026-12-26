@@ -11,7 +11,7 @@ export default function BookingModal({ event, onClose }) {
     phone: '',
     occasion: event?.category || 'WEDDINGS',
     date: '',
-    location: event?.place || '',
+    location: event?.place || null ,
     notes: ''
   });
 
@@ -61,7 +61,7 @@ export default function BookingModal({ event, onClose }) {
         phone: form.phone,
         occasion: form.occasion,
         date: form.date,
-        location: form.location || event?.place || 'Khormaksar · Aden',
+        location: form.location || event?.place ,
         notes: `${form.notes ? form.notes + ' · ' : ''}Showcase: ${event.title}`
       });
       setSubmitted(true);
